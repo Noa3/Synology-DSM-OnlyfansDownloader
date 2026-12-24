@@ -105,6 +105,11 @@ mit; es ist kein System-`libcurl` nötig.
   die Tk-Oberfläche daher nicht der vorgesehene Weg.
 - Playwright/Chromium ist nicht installiert. Der Browser-Login der Desktop-App
   ist auf DSM nicht verfügbar; der Sitzungsimport ist der vorgesehene Weg.
-- `ffmpeg` ist optional. Ohne ffmpeg liefert die Vorschau für Videos einen
-  Platzhalter; Downloads und Live-Aufzeichnung (m3u8) funktionieren unabhängig
-  davon.
+- `ffmpeg` ist für Vorschau, Downloads und Live-Aufzeichnung (m3u8) optional:
+  ohne ffmpeg liefert die Video-Vorschau einen Platzhalter.
+- `ffmpeg` ist für DRM-geschützte Videos **erforderlich**. DSM bringt kein
+  unversioniertes `ffmpeg` mit; installiere ein SynoCommunity-Paket wie
+  `ffmpeg7` (stellt `/usr/local/bin/ffmpeg7` bereit) oder setze `OFDL_FFMPEG`
+  auf ein ffmpeg-Programm. Ohne ffmpeg und ohne `pywidevine` werden DRM-Videos
+  als „DRM-geschützt (übersprungen)" gezählt statt den Lauf abzubrechen. Das
+  Installationsskript meldet, was von beiden vorhanden ist.

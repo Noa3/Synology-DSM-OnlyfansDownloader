@@ -190,6 +190,10 @@ def normalize_download_options(value: Any, paths: Paths) -> dict[str, Any]:
         'dry_run': _bool(value.get('dry_run'), False),
         'since_days': since_days,
         'rules_source': str(value.get('rules_source') or '').strip()[:2048],
+        # DRM defaults to on, matching the desktop client. A missing pywidevine
+        # or FFmpeg degrades to counting DRM videos as skipped, never to a failure.
+        'drm': _bool(value.get('drm'), True),
+        'drm_cdm': str(value.get('drm_cdm') or '').strip()[:2048],
     }
 
 
@@ -219,7 +223,7 @@ def normalize_schedule_options(value: Any) -> dict[str, Any]:
     allowed = {
         'output_dir', 'profiles', 'all_subscriptions', 'skip_profiles', 'categories',
         'types', 'albums', 'subfolders', 'previews', 'dry_run', 'since_days',
-        'rules_source',
+        'rules_source', 'drm', 'drm_cdm',
     }
     compact: dict[str, Any] = {}
     for key in allowed:
@@ -265,6 +269,7 @@ def public_payload(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
             'since_days': payload.get('since_days', 0),
             'dry_run': bool(payload.get('dry_run')),
             'previews': bool(payload.get('previews')),
+            'drm': bool(payload.get('drm')),
         }
     if kind == 'preview':
         return {'path': payload.get('path'), 'kind': payload.get('kind')}
@@ -354,6 +359,8 @@ def default_download_options(paths: Paths) -> dict[str, Any]:
         'dry_run': False,
         'since_days': 0,
         'rules_source': '',
+        'drm': True,
+        'drm_cdm': '',
     }
 
 

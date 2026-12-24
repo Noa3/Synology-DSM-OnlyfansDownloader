@@ -142,6 +142,8 @@ def run_download(paths: Paths, payload: dict[str, Any], control: Control,
         dry_run=bool(options['dry_run']),
         all_subscriptions=bool(options['all_subscriptions']),
         skip_profiles=tuple(options['skip_profiles']),
+        drm=bool(options.get('drm')),
+        drm_cdm=str(options.get('drm_cdm') or ''),
     )
     with _client(paths, control, emit, options) as client:
         summary = run_downloads(client, download_options, control, emit)

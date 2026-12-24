@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'OnlyFansDL'
-VERSION = '2.9.0-10'
+VERSION = '2.10.0-11'
 ARCH = 'r1000'
 DSM_MIN = '7.2-64570'
 DEFAULT_EPOCH = int(datetime(2026, 12, 24, tzinfo=timezone.utc).timestamp())
@@ -202,8 +202,9 @@ def info_text(checksum: str) -> str:
         ('instuninst_restart_services', 'nginx.service'),
         ('startstop_restart_services', 'nginx.service'),
         ('install_dep_packages', 'python313>=3.13.11-9'),
-        ('changelog', '2.9.0-10: Opens as a window on the DSM desktop, with DSM administrator '
-                      'sign-in. Downloads continue in the background service. Updated libraries.'),
+        ('changelog', '2.10.0-11: DRM-protected videos are downloaded and decrypted locally with '
+                     'Widevine instead of being skipped. Needs an FFmpeg package such as '
+                     'SynoCommunity ffmpeg7; without it DRM videos are still skipped.'),
         ('checksum', checksum),
     ]
     lines = [f'{key}="{value}"' for key, value in values]

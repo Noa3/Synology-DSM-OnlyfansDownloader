@@ -8,3 +8,6 @@ m3u8==6.0.0
 # Newest Pillow with a manylinux2014 wheel; 12.3+ needs manylinux_2_28.
 Pillow==12.2.0
 curl_cffi==0.17.1
+# Widevine DRM decryption. pymp4 pins construct==2.8.8, which upstream ships
+# as an sdist only; tools/fetch_wheels.py builds that one wheel locally.
+pywidevine==1.9.0

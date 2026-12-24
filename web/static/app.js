@@ -696,6 +696,7 @@
       albums: $('opt-albums').checked,
       subfolders: $('opt-subfolders').checked,
       previews: $('opt-previews').checked,
+      drm: $('opt-drm').checked,
       dry_run: Boolean(dryRun),
       since_days: Math.max(0, Math.min(36500, Number($('since-days').value) || 0)),
       rules_source: (state.settings && state.settings.rules_source) || '',
@@ -732,6 +733,7 @@
     if (typeof defaults.albums === 'boolean') $('opt-albums').checked = defaults.albums;
     if (typeof defaults.subfolders === 'boolean') $('opt-subfolders').checked = defaults.subfolders;
     if (typeof defaults.previews === 'boolean') $('opt-previews').checked = defaults.previews;
+    if (typeof defaults.drm === 'boolean') $('opt-drm').checked = defaults.drm;
     if (Number.isFinite(Number(defaults.since_days))) $('since-days').value = Number(defaults.since_days);
     updateCreatorSelection();
   }

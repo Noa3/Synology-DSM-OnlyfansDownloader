@@ -105,5 +105,11 @@ is required.
   display the Tk UI is therefore not the intended path.
 - Playwright/Chromium is not installed. The desktop app's browser login is not
   available on DSM; session import is the intended path.
-- `ffmpeg` is optional. Without ffmpeg the preview for videos returns a
-  placeholder; downloads and live recording (m3u8) work independently.
+- `ffmpeg` is optional for previews, downloads and live recording (m3u8):
+  without it the video preview returns a placeholder.
+- `ffmpeg` **is required** for DRM-protected videos. DSM ships no unversioned
+  `ffmpeg`; install a SynoCommunity package such as `ffmpeg7` (it provides
+  `/usr/local/bin/ffmpeg7`), or point `OFDL_FFMPEG` at an ffmpeg program.
+  Without it, and without `pywidevine`, DRM videos are counted
+  "DRM-protected (skipped)" rather than failing the run. The install script
+  reports which of the two is present.

@@ -24,7 +24,18 @@ PYTHON_VERSION = '313'
 FORBIDDEN = ('win', 'macos', 'aarch64', 'armv7l', 'i686', 'musllinux', 'ppc', 's390',
              'riscv64', 'android', 'ios', 'freebsd')
 REQUIRED = {'requests', 'pysocks', 'm3u8', 'pillow', 'curl-cffi', 'cffi',
-            'certifi', 'charset-normalizer', 'idna', 'urllib3', 'pycparser'}
+            'certifi', 'charset-normalizer', 'idna', 'urllib3', 'pycparser',
+            'pywidevine', 'pymp4', 'construct', 'pycryptodome', 'protobuf',
+            'pyyaml', 'unidecode', 'click'}
+# Packages whose upstream release ships an sdist but no wheel. ``--only-binary``
+# cannot resolve them, so they are built once here and kept in the wheelhouse;
+# ``--find-links`` then lets pip resolve them from the local directory.
+SOURCE_BUILT = {'construct': 'construct==2.8.8'}
+
+
+def package_of(wheel_name: str) -> str:
+    """The normalized distribution name of a wheel filename."""
+    return wheel_name.split('-', 1)[0].lower().replace('_', '-')
 
 
 def sha256(path: Path) -> str:
@@ -62,17 +73,32 @@ def validate_wheel(path: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--keep', action='store_true', help='keep existing wheels')
+    parser.add_argument('--force-build', action='store_true',
+                        help='rebuild the sdist-only wheels even when present')
     args = parser.parse_args(argv)
     if not REQUIREMENTS.is_file():
         raise SystemExit(f'missing {REQUIREMENTS}')
     WHEELHOUSE.mkdir(parents=True, exist_ok=True)
     if not args.keep:
         for old in WHEELHOUSE.glob('*.whl'):
-            old.unlink()
+            if package_of(old.name) not in SOURCE_BUILT:
+                old.unlink()
+    # Build the sdist-only packages first so the resolver can find them locally.
+    for spec in SOURCE_BUILT.values():
+        existing = [wheel for wheel in WHEELHOUSE.glob('*.whl')
+                    if package_of(wheel.name) == package_of(spec)]
+        if existing and not args.force_build:
+            print(f'Reusing source-built wheel {existing[0].name}')
+            continue
+        command = [sys.executable, '-m', 'pip', 'wheel', '--no-deps', spec,
+                   '--no-cache-dir', '-w', str(WHEELHOUSE)]
+        print('Running:', ' '.join(command))
+        subprocess.run(command, check=True)
     command = [
         sys.executable, '-m', 'pip', 'download',
         '--dest', str(WHEELHOUSE),
         '--only-binary=:all:',
+        '--find-links', str(WHEELHOUSE),
         '--platform', PLATFORM,
         '--python-version', PYTHON_VERSION,
         '--implementation', 'cp',

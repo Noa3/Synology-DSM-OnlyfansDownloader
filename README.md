@@ -50,7 +50,7 @@ The package source is required because Synology itself does not provide Python
    - Name: `SynoCommunity`
    - Location: `https://packages.synocommunity.com/`
    - The source must be trusted; DSM may show a notice.
-2. **Download `OnlyFansDL-r1000-dsm72_2.9.0-10.spk`** (from this repository's
+2. **Download `OnlyFansDL-r1000-dsm72_2.10.0-11.spk`** (from this repository's
    releases) and choose Package Center → Manual Install.
 3. Package Center installs **Python 3.13 automatically** as a dependency. If the
    runtime is missing, install `Python 3.13` from SynoCommunity first.
@@ -140,6 +140,41 @@ snapshots stay under `var/backups` with private permissions.
 
 Details: [`docs/RELIABILITY.md`](docs/RELIABILITY.md).
 
+## DRM-protected videos
+
+Since 2.10.0-11 DRM-protected videos are downloaded instead of being counted
+"DRM-protected (skipped)". Enable **DRM videos (Widevine)** in the download
+settings (on by default), or pass `--no-drm` to the CLI to opt out.
+
+What happens per video:
+
+1. the DASH manifest is fetched with the CloudFront parameters of the signature,
+2. its Widevine PSSH is exchanged for content keys through the same signed
+   account API the rest of the app uses,
+3. the encrypted video and audio tracks are downloaded, each decrypted with the
+   key whose `tenc` key ID matches that track, and muxed into one playable MP4
+   at the original quality.
+
+Two things must be present on the NAS:
+
+| Requirement | Notes |
+| --- | --- |
+| `pywidevine` | Ships with the package, installed offline from the wheelhouse. |
+| FFmpeg | **Not** shipped. Install a SynoCommunity package such as `ffmpeg7`, or set `OFDL_FFMPEG` to an ffmpeg program. |
+
+DSM has no unversioned `ffmpeg` on the PATH; SynoCommunity installs
+`/usr/local/bin/ffmpeg4` … `ffmpeg8`. The package looks for those names in
+`/var/packages`, `/usr/local` and `@appstore` as well. The install script prints
+which of the two requirements is present.
+
+If either is missing, the run does **not** fail: DRM videos are counted
+"DRM-protected (skipped)" and the activity log says so. The bundled Widevine
+device (`ofdl/data/android_l3.wvd`) is used unless you configure another `.wvd`;
+a custom path is validated when the settings are saved.
+
+DRM downloads do not resume: each video is fetched, decrypted and muxed in one
+pass, with temporary files removed afterwards.
+
 ## Memory usage
 
 At idle **only** the control service runs. It imports only the Python standard
@@ -170,8 +205,8 @@ python tools/fetch_wheels.py
 python tools/build_spk.py
 
 # Result
-# dist/OnlyFansDL-r1000-dsm72_2.9.0-10.spk
-# dist/OnlyFansDL-r1000-dsm72_2.9.0-10.spk.sha256
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-11.spk
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-11.spk.sha256
 ```
 
 The build needs no Synology toolchain and no Linux. Wheels are downloaded from
@@ -206,8 +241,9 @@ security, API, worker, package layout). Results and the clear distinction betwee
   share to this account; otherwise the interface reports a permission error.
   Old automatically created shares are not deleted and are not used without a
   new path confirmation.
-- No DRM bypass, no purchase automation, no bypass of Cloudflare or other
-  security challenges.
+- No purchase automation, no bypass of Cloudflare or other security
+  challenges. DRM-protected videos are decrypted locally with Widevine
+  (since 2.10.0-11); see [DRM-protected videos](#drm-protected-videos).
 - Live API compatibility was **not** tested with a real account in this build
   environment. A session test on the NAS is required.
 

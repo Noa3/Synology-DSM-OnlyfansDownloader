@@ -94,8 +94,20 @@ class PackageTests(unittest.TestCase):
             self.assertIn('requirements-dsm.lock', pkg_names)
             self.assertFalse(any('__pycache__' in name or name.endswith('.pyc') for name in pkg_names))
             self.assertFalse(any('session.json' in name or 'control.sqlite3' in name for name in pkg_names))
-            self.assertEqual(sum(name.startswith('wheelhouse/') and name.endswith('.whl')
-                                 for name in pkg_names), 11)
+            # The shipped wheels are exactly the locked ones: no extras, none missing.
+            locked = {line.split('==', 1)[0].lower().replace('_', '-')
+                      for line in (ROOT / 'requirements-dsm.lock').read_text(encoding='utf-8').splitlines()
+                      if line.strip() and not line.startswith('#')}
+            shipped = {name.rsplit('/', 1)[-1] for name in pkg_names
+                       if name.startswith('wheelhouse/') and name.endswith('.whl')}
+            self.assertEqual(len(shipped), len(locked))
+            for entry in shipped:
+                # wheel filename: <distribution>-<version>-<tags>.whl
+                self.assertIn(entry.split('-', 1)[0].lower().replace('_', '-'), locked,
+                              f'{entry} is shipped but not locked')
+            # The bundled Widevine device must travel with the package.
+            self.assertIn('ofdl/data/android_l3.wvd', pkg_names)
+            self.assertIn('ofdl/drm.py', pkg_names)
 
     def test_json_metadata(self):
         with tarfile.open(self.first) as archive:

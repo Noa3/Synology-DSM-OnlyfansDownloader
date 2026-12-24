@@ -1,5 +1,23 @@
 # Changes from the supplied onlyfans-dl.py
 
+## DSM 2.10.0-11 — download DRM-protected videos
+
+- Decrypt DRM-protected videos with Widevine instead of counting them
+  "DRM-protected (skipped)". The encrypted video and audio tracks are fetched,
+  decrypted per track with FFmpeg and muxed into one playable MP4 at the
+  original quality.
+- Add a **DRM videos (Widevine)** option to the download settings, on by
+  default, plus `--no-drm` / `--drm-cdm` for the CLI. The bundled Widevine
+  device is used unless another `.wvd` is configured.
+- Ship `pywidevine` and its dependencies in the offline wheelhouse. The
+  `construct` wheel that `pymp4` pins is built locally, because upstream ships
+  it as a source distribution only.
+- Find FFmpeg under DSM's versioned SynoCommunity names (`ffmpeg4` …
+  `ffmpeg8`), in `/var/packages`, `/usr/local` and `@appstore`, or through
+  `OFDL_FFMPEG`. DSM has no unversioned `ffmpeg` on the PATH.
+- Report the DRM capability once during installation, and degrade to
+  "skipped" — never to a failed run — when `pywidevine` or FFmpeg is missing.
+
 ## DSM 2.9.0-10 — window on the DSM desktop
 
 - Open as a native DSM window instead of a separate browser page. A route in

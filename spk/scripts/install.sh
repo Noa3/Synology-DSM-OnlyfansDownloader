@@ -63,6 +63,17 @@ if ! "$VENV/bin/python" -c 'import requests, curl_cffi, PIL, m3u8, socks' >/dev/
     exit 1
 fi
 
+# DRM decryption is optional at runtime: without pywidevine, or without FFmpeg
+# on the PATH, DRM videos are counted as skipped instead of failing a download.
+# Report the state once here so the gap is visible before the first run.
+if "$VENV/bin/python" -c 'import pywidevine' >/dev/null 2>&1; then
+    echo "NOTE: Widevine DRM support is installed. DRM-protected videos also need"
+    echo "NOTE: an FFmpeg package (for example SynoCommunity ffmpeg7) to decrypt."
+else
+    echo "NOTE: Widevine DRM support is missing; DRM videos will be skipped."
+    echo "NOTE: Reinstall the package, or check $LOGS/install.log."
+fi
+
 # Restore the pre-upgrade snapshot only if the live database/session is missing
 # or corrupt. This is deliberately before bootstrap: a failed restore must stop
 # the upgrade instead of silently creating a fresh, empty control database.

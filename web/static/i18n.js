@@ -91,6 +91,7 @@
     'Alben-Unterordner': 'Album subfolders',
     'Kategorie-Unterordner': 'Category subfolders',
     'Vorschau erlauben, wenn Original fehlt': 'Allow preview when original is missing',
+    'DRM-Videos entschlüsseln (Widevine)': 'Decrypt DRM videos (Widevine)',
     'Nur die letzten Tage (0 = alle)': 'Last days only (0 = all)',
     'Start': 'Start',
     'Download starten': 'Start download',
