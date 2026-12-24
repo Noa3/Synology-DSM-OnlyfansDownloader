@@ -192,6 +192,36 @@ $PY /volume1/OnlyFans/tools/measure_dsm.py sample --seconds 30 --interval 2
 Die Oberfläche zeigt unter **Übersicht → Dienst → Speicher** zusätzlich PSS/RSS
 des Dienstes und des aktiven Workers an.
 
+## DRM-geschützte Videos (2.10.0-11)
+
+Linux-CI auf `a6c0d29` ([`51523746275`](https://github.com/Noa3/Synology-DSM-OnlyfansDownloader/actions/runs/51523746275)):
+`Ran 147 tests in 33.836s`, `OK`, keine Skips. Der Workflow installiert jetzt
+`requirements-dsm.lock` aus dem Wheelhouse, damit die Widevine-Tests in der CI
+laufen statt zu überspringen.
+
+Zusätzlich zur Suite lokal geprüft:
+
+- Der gepackte Abhängigkeitssatz installiert offline mit `--require-hashes` aus
+  dem Wheelhouse des gebauten SPK, und `pywidevine` lädt das mitgelieferte
+  Gerät.
+- Die komplette DRM-Pipeline lief gegen echtes FFmpeg auf wirklich
+  CENC-verschlüsseltem Video und Audio: der `tenc`-Schlüssel-ID wird pro Spur
+  gelesen, jede Spur wird mit ihrem eigenen Schlüssel entschlüsselt, und die
+  gemuxte Datei enthält einen H.264-Videos- und einen AAC-Audio-Stream und
+  dekodiert fehlerfrei. Ein falscher Schlüssel erzeugt Decode-Fehler, der Test
+  ist also nicht leerlaufend.
+- Ein Video dessen Manifest keine Audiospur enthält, ergibt trotzdem eine
+  brauchbare Datei.
+
+Weiterhin offen:
+
+- **Kein DSM-Hardwarelauf.** Ob auf der DS723+ überhaupt ein SynoCommunity-
+  FFmpeg-Paket installiert ist, und ob CENC-Entschlüsselung plus Muxing auf
+  dieser CPU in akzeptabler Zeit fertig werden, ist ungemessen.
+- **Kein echtes OnlyFans-DRM-Video** wurde hier heruntergeladen; der
+  License-Endpunkt und die `files.drm`-Manifestfelder wurden nicht gegen die
+  live API geprüft.
+
 ## Bekannte, nicht geprüfte Punkte
 
 Linux-CI auf Implementierungscommit `a7fba00fb2e5c0c80d7e131e9cd683c21e750945`:
