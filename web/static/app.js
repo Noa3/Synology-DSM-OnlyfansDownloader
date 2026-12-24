@@ -164,7 +164,7 @@
     }
     if (!response.ok) {
       const message = (data && data.error) || `HTTP ${response.status}`;
-      const error = new Error(t(message));
+      const error = new Error(t(message, data && data.error_vars));
       error.status = response.status;
       error.data = data;
       throw error;

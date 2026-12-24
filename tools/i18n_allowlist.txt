@@ -1,0 +1,15 @@
+# Strings that intentionally have no English entry.
+#
+# Add one string per line, optionally followed by "  # reason". Only put a
+# string here when adding an EN entry would be wrong or pointless:
+#
+#   * brand and product names that are identical in every language
+#   * filesystem paths, file names and command examples
+#   * words whose German and English spelling already coincide
+#
+# Do NOT use this list for messages that simply have not been translated yet —
+# those belong in the EN map in web/static/i18n.js. The lint reports a STALE
+# entry once a listed string is covered anyway, so the list stays honest.
+#
+# Verified by: python3 tools/i18n_lint.py
+# Enforced by: tests/test_dsm_i18n.py

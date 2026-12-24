@@ -336,7 +336,102 @@
     'läuft': 'running',
     'Abgebrochen. Abgeschlossene Dateien bleiben erhalten; partielle Dateien können fortgesetzt werden.':
       'Cancelled. Finished files are kept; partial files can resume.',
-    'Mehrfach': 'Multiple'
+    'Mehrfach': 'Multiple',
+
+    // Server error messages (ofdl/dsm/*) — reached through app.js
+    // via t(message, error_vars); placeholders are substituted after lookup.
+    'Anfrage ist zu groß.': 'Request is too large.',
+    'Anfrage wurde unvollständig übertragen.': 'The request was transmitted incompletely.',
+    'Bitte 1 bis 200 kostenlose Profile ausdrücklich auswählen.': 'Please explicitly select 1 to 200 free profiles.',
+    'Bitte die kostenlose Wiederanmeldung ausdrücklich bestätigen.':
+      'Please explicitly confirm the free re-subscription.',
+    'CSRF-Token ungültig. Seite neu laden.': 'CSRF token invalid. Reload the page.',
+    'Content-Length ist ungültig.': 'Content-Length is invalid.',
+    'Creator-Namen dürfen nur Buchstaben, Zahlen, Punkt, Bindestrich und Unterstrich enthalten.':
+      'Creator names may contain only letters, digits, dot, hyphen and underscore.',
+    'DSM-Anmeldung ungültig oder abgelaufen.': 'DSM sign-in invalid or expired.',
+    'Das Paket wird gestoppt. Keine neuen Aufträge.': 'The package is stopping. No new jobs.',
+    'Das Passwort darf höchstens {max} Zeichen lang sein.': 'The password may be at most {max} characters long.',
+    'Das Passwort darf keine Steuerzeichen enthalten.': 'The password must not contain control characters.',
+    'Das Passwort ist bereits eingerichtet.': 'The password is already set up.',
+    'Das Passwort muss Text sein.': 'The password must be text.',
+    'Das Passwort muss mindestens {min} Zeichen lang sein.': 'The password must be at least {min} characters long.',
+    'Das aktuelle Passwort ist falsch.': 'The current password is wrong.',
+    'Datei ist zu groß.': 'File is too large.',
+    'Der Auftrag ist bereits beendet.': 'The job has already finished.',
+    'Der Downloadordner ist für das Dienstkonto nicht beschreibbar: {path}. In DSM unter Freigabe → Bearbeiten → Berechtigungen dem Systeminternen Benutzer sc-onlyfansdl Lesen/Schreiben geben, „Auf diesen Ordner, Unterordner und Dateien anwenden“ wählen und danach Einstellungen → Berechtigungen prüfen ausführen.':
+      'The download folder is not writable for the service account: {path}. In DSM open Share → Edit → Permissions, grant the system-built-in user sc-onlyfansdl Read/Write, choose “Apply to this folder, sub-folders and files”, then run Settings → Check permissions.',
+    'Der Downloadordner ist für das Dienstkonto nicht lesbar oder nicht erreichbar: {path}. In DSM unter Freigabe → Bearbeiten → Berechtigungen dem Systeminternen Benutzer sc-onlyfansdl Lesen/Schreiben geben (inklusive Unterordner) und danach Einstellungen → Berechtigungen prüfen ausführen.':
+      'The download folder is not readable or not reachable for the service account: {path}. In DSM open Share → Edit → Permissions, grant the system-built-in user sc-onlyfansdl Read/Write (including sub-folders), then run Settings → Check permissions.',
+    'Der Downloadordner ist noch nicht eingerichtet. Bitte einen Ordner auswählen.':
+      'The download folder is not set up yet. Please choose a folder.',
+    'Der Downloadordner konnte nicht aufgelöst werden.': 'The download folder could not be resolved.',
+    'Der Downloadordner muss auf einem freigegebenen Volume oder im Paketordner liegen.':
+      'The download folder must be on a shared volume or inside the package folder.',
+    'Der Downloadordner muss ein absoluter Pfad sein.': 'The download folder must be an absolute path.',
+    'Der Ordner existiert bereits.': 'The folder already exists.',
+    'Der Ordner konnte nicht erstellt werden.': 'The folder could not be created.',
+    'Der Ordnername ist ungültig.': 'The folder name is invalid.',
+    'Der Ordnerpfad ist ungültig.': 'The folder path is invalid.',
+    'Der Pfad ist kein Ordner.': 'The path is not a folder.',
+    'Der Proxy-Port muss zwischen 1 und 65535 liegen.': 'The proxy port must be between 1 and 65535.',
+    'Der Vorschau-Pfad fehlt.': 'The preview path is missing.',
+    'Der Vorschau-Pfad liegt außerhalb des Downloadordners.': 'The preview path lies outside the download folder.',
+    'Der Zeitraum muss eine ganze Zahl in Tagen sein.': 'The period must be a whole number of days.',
+    'Der Zeitraum muss zwischen 0 und 36500 Tagen liegen.': 'The period must be between 0 and 36500 days.',
+    'Der gewählte Pfad ist kein Ordner.': 'The chosen path is not a folder.',
+    'Der vorherige Worker wird noch beendet. Bitte kurz warten.':
+      'The previous worker is still shutting down. Please wait a moment.',
+    'Der übergeordnete Ordner existiert nicht.': 'The parent folder does not exist.',
+    'Der übergeordnete Ordner ist ungültig.': 'The parent folder is invalid.',
+    'Die Abonnementliste ist unerwartet groß; der Vorgang wurde begrenzt.':
+      'The subscription list is unexpectedly large; the operation was limited.',
+    'Die Auftragsoptionen sind ungültig.': 'The job options are invalid.',
+    'Die Datei für die Vorschau existiert nicht.': 'The file for the preview does not exist.',
+    'Die Datei ist für eine Vorschau zu groß.': 'The file is too large for a preview.',
+    'Die Dateitypen müssen als Objekt übergeben werden.': 'The file types must be passed as an object.',
+    'Die Download-Einstellungen sind ungültig.': 'The download settings are invalid.',
+    'Die Download-Einstellungen sind zu groß.': 'The download settings are too large.',
+    'Die Free-Resub-Freigabe gehört zu einem anderen Konto. Bitte erneut bestätigen.':
+      'The free re-subscription approval belongs to another account. Please confirm again.',
+    'Die Inhaltskategorien müssen als Liste übergeben werden.': 'The content categories must be passed as a list.',
+    'Die Proxy-URL enthält Leerzeichen oder unzulässige Zeichen.':
+      'The proxy URL contains spaces or disallowed characters.',
+    'Die Proxy-URL ist ungültig.': 'The proxy URL is invalid.',
+    'Die Regelquelle muss eine HTTPS-URL oder ein lokaler Pfad sein.':
+      'The rule source must be an HTTPS URL or a local path.',
+    'Die Sitzungsprüfung lieferte keine gültige Antwort.': 'The session check returned no valid response.',
+    'Die Vorschau-Anfrage ist ungültig.': 'The preview request is invalid.',
+    'Die Zeitplanung ist ungültig.': 'The schedule is invalid.',
+    'Die geplante Uhrzeit muss im Format HH:MM angegeben werden.': 'The scheduled time must be given as HH:MM.',
+    'Die gespeicherten Zeitplan-Einstellungen sind ungültig.': 'The stored schedule settings are invalid.',
+    'Die gespeicherten Zeitplan-Einstellungen sind zu groß.': 'The stored schedule settings are too large.',
+    'Es läuft bereits ein Auftrag (ID {id}).': 'A job is already running (ID {id}).',
+    'Es wird ein JSON-Objekt erwartet.': 'A JSON object is expected.',
+    'Höchstens {max} Creator pro Auftrag.': 'At most {max} creators per job.',
+    'JSON ist ungültig.': 'JSON is invalid.',
+    'Kein bestätigter Bibliothekspfad. Bitte zuerst Einstellungen → Bibliothekspfad speichern.':
+      'No confirmed library path. Please save Settings → Library path first.',
+    'Kein freigegebenes Volume gefunden.': 'No shared volume found.',
+    'Maximal 200 zusätzliche Profile.': 'At most 200 additional profiles.',
+    'Mindestens eine gültige Inhaltskategorie auswählen.': 'Select at least one valid content category.',
+    'Mindestens einen Creator auswählen oder „Alle Abonnements“ aktivieren.':
+      'Select at least one creator or enable “All subscriptions”.',
+    'Mindestens einen Dateityp auswählen (Fotos, Videos oder Audio).':
+      'Select at least one file type (photos, videos or audio).',
+    'Nicht gefunden.': 'Not found.',
+    'Nur im DSM-Fenster verfügbar.': 'Only available in the DSM window.',
+    'Oberflächendatei fehlt. Bitte Paket neu installieren.': 'Surface file missing. Please reinstall the package.',
+    'Profil-URLs müssen HTTPS-OnlyFans-Profil-URLs sein.': 'Profile URLs must be HTTPS OnlyFans profile URLs.',
+    'Sitzung konnte nicht gelöscht werden. Berechtigungen prüfen.':
+      'The session could not be deleted. Check permissions.',
+    'Unbekannter Auftragstyp.': 'Unknown job type.',
+    'Ungültige Auftragsdaten.': 'Invalid job data.',
+    'Ungültige Free-Resub-Einstellungen.': 'Invalid free re-subscription settings.',
+    'Ungültige Seitennummer.': 'Invalid page number.',
+    'Ungültiger Ereignis-Zähler.': 'Invalid event counter.',
+    'Ungültiger Pfad.': 'Invalid path.',
+    'Ungültiger Ursprung.': 'Invalid origin.',
   };
 
   const PLACEHOLDER_EN = {

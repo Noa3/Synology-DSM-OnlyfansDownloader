@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ..auth import Credentials, SessionError
+from ..common import Translatable
 from . import db as control_db
 
 PBKDF2_ITERATIONS = 600_000
@@ -23,7 +24,7 @@ PASSWORD_MAX = 256
 SESSION_MAX_BYTES = 64 * 1024
 
 
-class SecurityError(ValueError):
+class SecurityError(Translatable, ValueError):
     pass
 
 
@@ -39,9 +40,11 @@ def validate_password(password: Any) -> str:
     if not isinstance(password, str):
         raise SecurityError('Das Passwort muss Text sein.')
     if len(password) < PASSWORD_MIN:
-        raise SecurityError(f'Das Passwort muss mindestens {PASSWORD_MIN} Zeichen lang sein.')
+        raise SecurityError('Das Passwort muss mindestens {min} Zeichen lang sein.',
+                            vars={'min': PASSWORD_MIN})
     if len(password) > PASSWORD_MAX:
-        raise SecurityError(f'Das Passwort darf höchstens {PASSWORD_MAX} Zeichen lang sein.')
+        raise SecurityError('Das Passwort darf höchstens {max} Zeichen lang sein.',
+                            vars={'max': PASSWORD_MAX})
     if any(ord(char) < 32 or ord(char) == 127 for char in password):
         raise SecurityError('Das Passwort darf keine Steuerzeichen enthalten.')
     return password

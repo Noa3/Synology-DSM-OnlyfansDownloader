@@ -2,7 +2,7 @@
 from __future__ import annotations
 import threading
 import time
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 EventSink = Callable[[str, Any], None]
 
@@ -11,7 +11,23 @@ def no_events(kind: str, value: Any) -> None:
     pass
 
 
-class AppError(Exception):
+class Translatable:
+    """Mixin for user-facing errors whose message contains placeholders.
+
+    ``translate()`` in the browser resolves a message through the English map
+    and only then substitutes ``{placeholders}``. A message that was already
+    interpolated on the server can therefore never match a map entry, so the
+    placeholder names travel alongside the template instead.
+    """
+
+    vars: dict[str, Any]
+
+    def __init__(self, message: str, *, vars: Mapping[str, Any] | None = None):
+        super().__init__(message)
+        self.vars = dict(vars) if vars else {}
+
+
+class AppError(Translatable, Exception):
     """Only deliberately sanitized messages may be put in this exception."""
 
 

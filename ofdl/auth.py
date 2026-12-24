@@ -8,11 +8,13 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
+from .common import Translatable
+
 MAX_IMPORT_BYTES = 10 * 1024 * 1024
 _COOKIE_NAME = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
 
 
-class SessionError(ValueError):
+class SessionError(Translatable, ValueError):
     """An actionable message containing no supplied secret values."""
 
 

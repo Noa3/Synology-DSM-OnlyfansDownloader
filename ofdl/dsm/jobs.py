@@ -61,7 +61,7 @@ def parse_profiles(value: Any) -> list[str]:
         if token not in result:
             result.append(token)
         if len(result) > MAX_PROFILES:
-            raise AppError(f'Höchstens {MAX_PROFILES} Creator pro Auftrag.')
+            raise AppError('Höchstens {max} Creator pro Auftrag.', vars={'max': MAX_PROFILES})
     return result
 
 
@@ -114,15 +114,17 @@ def resolve_output_dir(value: Any, paths: Paths, *, require_writable: bool = Tru
         if not path.is_dir():
             raise AppError('Der gewählte Pfad ist kein Ordner.')
         if not os.access(path, os.R_OK | os.X_OK):
-            raise AppError(f'Der Downloadordner ist für das Dienstkonto nicht lesbar oder nicht erreichbar: {path}. '
+            raise AppError('Der Downloadordner ist für das Dienstkonto nicht lesbar oder nicht erreichbar: {path}. '
                            'In DSM unter Freigabe → Bearbeiten → Berechtigungen dem Systeminternen Benutzer '
                            'sc-onlyfansdl Lesen/Schreiben geben (inklusive Unterordner) und danach '
-                           'Einstellungen → Berechtigungen prüfen ausführen.')
+                           'Einstellungen → Berechtigungen prüfen ausführen.',
+                           vars={'path': str(path)})
         if require_writable and not directory_is_writable(path):
-            raise AppError(f'Der Downloadordner ist für das Dienstkonto nicht beschreibbar: {path}. '
+            raise AppError('Der Downloadordner ist für das Dienstkonto nicht beschreibbar: {path}. '
                            'In DSM unter Freigabe → Bearbeiten → Berechtigungen dem Systeminternen Benutzer '
                            'sc-onlyfansdl Lesen/Schreiben geben, „Auf diesen Ordner, Unterordner und Dateien '
-                           'anwenden“ wählen und danach Einstellungen → Berechtigungen prüfen ausführen.')
+                           'anwenden“ wählen und danach Einstellungen → Berechtigungen prüfen ausführen.',
+                           vars={'path': str(path)})
     else:
         raise AppError('Der Downloadordner existiert nicht. Bitte einen vorhandenen Ordner wählen oder ausdrücklich anlegen.')
     return path

@@ -27,7 +27,7 @@ from contextlib import suppress
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from ..auth import SessionError, parse_session
@@ -57,10 +57,18 @@ STATIC_EXTENSIONS = {'.css', '.js', '.svg', '.png', '.ico', '.webmanifest', '.wo
 
 
 class HTTPError(Exception):
-    def __init__(self, status: int, message: str):
+    def __init__(self, status: int, message: str,
+                 vars: Mapping[str, Any] | None = None):
         self.status = int(status)
         self.message = str(message)
+        # Placeholder values for the browser's translate(); see Translatable.
+        self.vars = dict(vars) if vars else {}
         super().__init__(message)
+
+
+def _http_from(exc: BaseException, status: int) -> HTTPError:
+    """Turn a sanitized domain error into an HTTP error, keeping its vars."""
+    return HTTPError(status, str(exc), getattr(exc, 'vars', None))
 
 
 def _error_detail(exc: BaseException) -> dict[str, Any]:
@@ -178,7 +186,8 @@ class JobManager:
                 raise HTTPError(409, 'Der vorherige Worker wird noch beendet. Bitte kurz warten.')
             active = self._active()
             if active is not None:
-                raise HTTPError(409, f'Es läuft bereits ein Auftrag (ID {active["id"]}).')
+                raise HTTPError(409, 'Es läuft bereits ein Auftrag (ID {id}).',
+                                vars={'id': active['id']})
             with control_db.connect(self.paths.db) as db:
                 job_id = control_db.create_job(db, kind, payload)
             log_path = self.paths.logs / f'job-{job_id}.log'
@@ -1068,9 +1077,14 @@ class RequestHandler(BaseHTTPRequestHandler):
         except HTTPError as exc:
             self.close_connection = True
             extra = self._extra_headers()
-            self.send_json(exc.status, {'error': exc.message,
-                                        'setup_required': not self.state.password_configured()},
-                           extra=extra)
+            payload: dict[str, Any] = {
+                'error': exc.message,
+                'setup_required': not self.state.password_configured(),
+            }
+            if exc.vars:
+                # translate() substitutes these after resolving the template.
+                payload['error_vars'] = exc.vars
+            self.send_json(exc.status, payload, extra=extra)
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception:
@@ -1564,7 +1578,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         try:
             set_password(self.state.paths.data, password)
         except SecurityError as exc:
-            raise HTTPError(400, str(exc)) from None
+            raise _http_from(exc, 400) from None
         token, csrf = self.state.create_session()
         self._set_cookie(token)
         self.send_json(200, {'ok': True, 'csrf': csrf}, extra=self._extra_headers())
@@ -1582,7 +1596,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         try:
             set_password(self.state.paths.data, new)
         except SecurityError as exc:
-            raise HTTPError(400, str(exc)) from None
+            raise _http_from(exc, 400) from None
         self.state.drop_other_sessions(token)
         self.send_json(200, {'ok': True})
 
@@ -1593,7 +1607,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             try:
                 pending['output_dir'] = str(resolve_output_dir(body.get('output_dir'), paths))
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
             pending['library_confirmed'] = '1'
             with self.state.job_manager.lock:
                 if (self.state.job_manager._active() is not None
@@ -1603,12 +1617,12 @@ class RequestHandler(BaseHTTPRequestHandler):
             try:
                 pending['schedule'] = normalize_schedule(body.get('schedule'))
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
         if 'proxy' in body:
             try:
                 pending['proxy'] = normalize_proxy(body.get('proxy'))
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
         if 'rules_source' in body:
             source = str(body.get('rules_source') or '').strip()
             if source and not (source.startswith('https://') or source.startswith('/')):
@@ -1618,7 +1632,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             try:
                 pending['download_defaults'] = normalize_schedule_options(body.get('download_defaults'))
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
         if 'free_renewal' in body:
             value = body['free_renewal']
             if isinstance(value, dict) and value.get('enabled') is False:
@@ -1627,7 +1641,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 try:
                     renewal = normalize_renewal(value)
                 except AppError as exc:
-                    raise HTTPError(400, str(exc)) from None
+                    raise _http_from(exc, 400) from None
                 credentials = self.state.session_store.load()
                 if credentials is None:
                     raise HTTPError(409, 'Bitte zuerst eine Sitzung importieren.')
@@ -1669,7 +1683,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             try:
                 payload = normalize_download_options(options, paths)
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
             if not payload.get('dry_run'):
                 with control_db.connect(paths.db) as db:
                     control_db.set_json(db, 'download_defaults', payload)
@@ -1677,7 +1691,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             try:
                 payload = normalize_preview(options, paths)
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
         elif kind == 'offers_scan':
             try:
                 profiles = parse_profiles(options.get('profiles'))
@@ -1685,19 +1699,19 @@ class RequestHandler(BaseHTTPRequestHandler):
                     raise AppError('Maximal 200 zusätzliche Profile.')
                 payload = {'profiles': profiles}
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
         elif kind == 'free_renew':
             try:
                 payload = normalize_renewal(options)
             except AppError as exc:
-                raise HTTPError(400, str(exc)) from None
+                raise _http_from(exc, 400) from None
             payload['account_id'] = self.state.session_store.load().user_id
         else:
             payload = {'rules_source': str(options.get('rules_source') or '')[:2048]}
         try:
             job = self.state.job_manager.start(kind, payload)
         except AppError as exc:
-            raise HTTPError(400, str(exc)) from None
+            raise _http_from(exc, 400) from None
         self.send_json(202, {'job': job})
 
 
