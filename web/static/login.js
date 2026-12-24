@@ -77,9 +77,15 @@
         return;
       }
       // A refused ticket means the frame cannot supply one; say so again here
-      // in case the page was opened outside the window after all.
-      if (error.status === 403 && mode === 'setup') showDsmWindowNotice(true);
-      setError(t(error.message) || t('Anmeldung fehlgeschlagen.'));
+      // in case the page was opened outside the window after all, and add the
+      // session.cgi reason so a failed setup step is visible.
+      let text = t(error.message) || t('Anmeldung fehlgeschlagen.');
+      if (error.status === 403 && mode === 'setup') {
+        showDsmWindowNotice(true);
+        const reason = window.ofdlDsm.ticketError ? window.ofdlDsm.ticketError() : '';
+        if (reason) text += ` — session.cgi: ${reason}`;
+      }
+      setError(text);
       password.select();
     } finally {
       submit.disabled = false;

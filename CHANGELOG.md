@@ -1,5 +1,17 @@
 # Changes from the supplied onlyfans-dl.py
 
+## DSM 2.10.0-15 — startup errors name their cause, setup refusal explains itself
+
+- `main()` no longer labels every OSError as “cannot bind”. Preparing the
+  data directory and binding the port are separate steps with their own
+  message, so a permission problem says `cannot prepare …` instead of
+  blaming the port.
+- When first-run setup is refused in the DSM window, the error line now
+  carries the reason `session.cgi` gave (`no-token`, `auth`, `denied`,
+  `ticket`, `network`, …). Before, a missing ticket and a refused DSM
+  sign-in produced the same sentence.
+- Carries 2.10.0-14 (upgrade wizard can set or replace the web password).
+
 ## DSM 2.10.0-14 — upgrade wizard can set a missing password
 
 - The upgrade wizard now carries the password fields (both empty keeps the

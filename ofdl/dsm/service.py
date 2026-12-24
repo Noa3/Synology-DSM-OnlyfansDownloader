@@ -1714,12 +1714,17 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.send_json(202, {'job': job})
 
 
-def create_server(paths: Paths, host: str = '127.0.0.1', port: int = 0,
-                  *, start_scheduler: bool = True) -> tuple[BoundedThreadingHTTPServer, AppState]:
-    state = AppState(paths, start_scheduler=start_scheduler)
+def bind_server(state: AppState, host: str, port: int) -> tuple[BoundedThreadingHTTPServer, AppState]:
+    """Bind the HTTP listener to an already prepared state."""
     handler = type('BoundRequestHandler', (RequestHandler,), {'state': state})
     server = BoundedThreadingHTTPServer((host, port), handler, state)
     return server, state
+
+
+def create_server(paths: Paths, host: str = '127.0.0.1', port: int = 0,
+                  *, start_scheduler: bool = True) -> tuple[BoundedThreadingHTTPServer, AppState]:
+    state = AppState(paths, start_scheduler=start_scheduler)
+    return bind_server(state, host, port)
 
 
 def _configure_logging(paths: Paths) -> None:
@@ -1753,9 +1758,15 @@ def main(argv: list[str] | None = None) -> int:
         stream.setFormatter(logging.Formatter('%(levelname)s %(message)s'))
         logging.getLogger().addHandler(stream)
     try:
-        server, state = create_server(paths, args.host, args.port,
-                                      start_scheduler=not args.no_scheduler)
+        state = AppState(paths, start_scheduler=not args.no_scheduler)
     except OSError as exc:
+        LOG.error('cannot prepare %s (%s)', paths.data, type(exc).__name__)
+        return 1
+    try:
+        server, state = bind_server(state, args.host, args.port)
+    except OSError as exc:
+        with suppress(Exception):
+            state.close()
         LOG.error('cannot bind %s:%s (%s)', args.host, args.port, type(exc).__name__)
         return 1
     pid_file = paths.pkgvar / 'service.pid'

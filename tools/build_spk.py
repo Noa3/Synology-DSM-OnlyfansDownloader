@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'OnlyFansDL'
-VERSION = '2.10.0-14'
+VERSION = '2.10.0-15'
 ARCH = 'r1000'
 DSM_MIN = '7.2-64570'
 DEFAULT_EPOCH = int(datetime(2026, 12, 24, tzinfo=timezone.utc).timestamp())
@@ -202,9 +202,10 @@ def info_text(checksum: str) -> str:
         ('instuninst_restart_services', 'nginx.service'),
         ('startstop_restart_services', 'nginx.service'),
         ('install_dep_packages', 'python313>=3.13.11-9'),
-        ('changelog', '2.10.0-14: The upgrade wizard can now set or replace the web password '
-                     '(leave both fields empty to keep the existing one). This fixes installations '
-                     'that were never asked for a password during earlier upgrades.'),
+        ('changelog', '2.10.0-15: Start-up errors name their real cause instead of always saying '
+                     'cannot bind, and a refused first-run setup shows why session.cgi gave no '
+                     'ticket. Also carries 2.10.0-14, where the upgrade wizard can set the web '
+                     'password.'),
         ('checksum', checksum),
     ]
     lines = [f'{key}="{value}"' for key, value in values]

@@ -11,17 +11,24 @@
     try { return String(window.parent._S(key) || ''); } catch (_) { return ''; }
   }
 
-  /* One-time ticket for a signed-in DSM administrator; '' if unavailable. */
+  /* One-time ticket for a signed-in DSM administrator; '' if unavailable.
+   * lastTicketError keeps the reason so a refused setup can say which step
+   * failed (no-token / network / the code session.cgi returned). */
+  let lastTicketError = '';
   async function ticket() {
+    lastTicketError = '';
     const token = desktopValue('SynoToken');
-    if (!token) return '';
+    if (!token) { lastTicketError = 'no-token'; return ''; }
     try {
       const response = await fetch('../session.cgi', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
         headers: { 'X-SYNO-TOKEN': token },
       });
-      return (await response.json()).ticket || '';
-    } catch (_) { return ''; }
+      const data = await response.json().catch(() => ({}));
+      if (data && data.ticket) return data.ticket;
+      lastTicketError = (data && data.error) || `http-${response.status}`;
+      return '';
+    } catch (_) { lastTicketError = 'network'; return ''; }
   }
 
   window.ofdlDsm = {
@@ -31,6 +38,7 @@
      * route that is not embedded cannot finish first-run setup. */
     route: onRoute,
     ticket,
+    ticketError: () => lastTicketError,
     language: () => desktopValue('lang'),
     /* All pages are one level deep, so this works at "/" and behind DSM's path. */
     url: (path) => `./${String(path).replace(/^\/+/, '')}`,
