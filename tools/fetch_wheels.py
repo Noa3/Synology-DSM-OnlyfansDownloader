@@ -38,6 +38,19 @@ def package_of(wheel_name: str) -> str:
     return wheel_name.split('-', 1)[0].lower().replace('_', '-')
 
 
+def committed_wheel(wheelhouse: Path, name: str):
+    """The wheel already present for a normalized distribution name, if any.
+
+    ``name`` must be a distribution name, not a requirement spec: package_of()
+    splits a wheel filename on '-', so running 'construct==2.8.8' through it
+    returns the spec unchanged and would never match a wheel.
+    """
+    for wheel in sorted(wheelhouse.glob('*.whl')):
+        if package_of(wheel.name) == name:
+            return wheel
+    return None
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open('rb') as stream:
@@ -84,11 +97,10 @@ def main(argv: list[str] | None = None) -> int:
             if package_of(old.name) not in SOURCE_BUILT:
                 old.unlink()
     # Build the sdist-only packages first so the resolver can find them locally.
-    for spec in SOURCE_BUILT.values():
-        existing = [wheel for wheel in WHEELHOUSE.glob('*.whl')
-                    if package_of(wheel.name) == package_of(spec)]
+    for name, spec in SOURCE_BUILT.items():
+        existing = committed_wheel(WHEELHOUSE, name)
         if existing and not args.force_build:
-            print(f'Reusing source-built wheel {existing[0].name}')
+            print(f'Reusing source-built wheel {existing.name}')
             continue
         command = [sys.executable, '-m', 'pip', 'wheel', '--no-deps', spec,
                    '--no-cache-dir', '-w', str(WHEELHOUSE)]

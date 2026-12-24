@@ -858,5 +858,59 @@ class PackageLayoutTests(unittest.TestCase):
                             f'{package} wheel is missing from the wheelhouse')
 
 
+def load_fetch_wheels():
+    """Load tools/fetch_wheels.py; tools/ is not a package."""
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / 'tools' / 'fetch_wheels.py'
+    spec = importlib.util.spec_from_file_location('ofdl_fetch_wheels', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class WheelhouseReuseTests(unittest.TestCase):
+    """The wheelhouse and lockfile are committed, so CI has to reuse them.
+
+    Rebuilding an sdist-only wheel produces a different archive every time, so
+    a rebuild silently rewrites the lockfile hash and CI stops testing the
+    wheel it actually ships.
+    """
+
+    def test_a_committed_source_built_wheel_is_found_for_reuse(self):
+        fetch_wheels = load_fetch_wheels()
+        wheelhouse = Path(__file__).resolve().parents[1] / 'wheelhouse'
+        for name in fetch_wheels.SOURCE_BUILT:
+            wheel = fetch_wheels.committed_wheel(wheelhouse, name)
+            self.assertIsNotNone(wheel, f'no committed wheel to reuse for {name}')
+            self.assertEqual(fetch_wheels.package_of(wheel.name), name)
+
+    def test_looking_up_by_requirement_spec_finds_nothing(self):
+        """Why the reuse lookup takes a distribution name rather than the spec.
+
+        package_of() splits a wheel filename on '-', so a spec such as
+        'construct==2.8.8' survives unchanged. Comparing it against a wheel's
+        distribution name never matched, and every run rebuilt the wheel.
+        """
+        fetch_wheels = load_fetch_wheels()
+        wheelhouse = Path(__file__).resolve().parents[1] / 'wheelhouse'
+        for name, spec in fetch_wheels.SOURCE_BUILT.items():
+            self.assertNotEqual(fetch_wheels.package_of(spec), name,
+                                'package_of() now normalises specs, so the lookup could use it')
+            self.assertIsNotNone(fetch_wheels.committed_wheel(wheelhouse, name))
+
+    def test_the_lockfile_hash_matches_the_committed_wheel(self):
+        fetch_wheels = load_fetch_wheels()
+        root = Path(__file__).resolve().parents[1]
+        lock = (root / 'requirements-dsm.lock').read_text(encoding='utf-8')
+        for name in fetch_wheels.SOURCE_BUILT:
+            wheel = fetch_wheels.committed_wheel(root / 'wheelhouse', name)
+            self.assertIsNotNone(wheel)
+            entry = next((line for line in lock.splitlines()
+                          if line.startswith(f'{name}==')), None)
+            self.assertIsNotNone(entry, f'{name} is missing from the lockfile')
+            self.assertIn(fetch_wheels.sha256(wheel), entry,
+                          f'{wheel.name} does not match the hash pinned in the lockfile')
+
+
 if __name__ == '__main__':
     unittest.main()
