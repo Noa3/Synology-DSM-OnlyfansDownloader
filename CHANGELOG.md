@@ -17,6 +17,8 @@
   `OFDL_FFMPEG`. DSM has no unversioned `ffmpeg` on the PATH.
 - Report the DRM capability once during installation, and degrade to
   "skipped" — never to a failed run — when `pywidevine` or FFmpeg is missing.
+- Refresh the interface captures on the project pages: all seven languages,
+  plus a shot of the Downloads panel that carries the new setting.
 
 ## DSM 2.9.0-10 — window on the DSM desktop
 

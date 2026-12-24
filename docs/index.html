@@ -63,6 +63,16 @@
         <div class="shot"><img src="dsm-ui-dashboard-en.png" alt="OnlyFans DL DSM dashboard"></div>
       </div>
     </section>
+    <section>
+      <div class="wrap split">
+        <div>
+          <h2>DRM-protected videos</h2>
+          <p>Posts marked DRM are downloaded over DASH and decrypted locally with a bundled Widevine device, so they end up as ordinary playable MP4 files carrying both video and audio. Decryption needs an FFmpeg package such as SynoCommunity <code>ffmpeg7</code>; without one those videos are reported as skipped instead of failing the download.</p>
+          <p>The setting is the <em>Decrypt DRM videos</em> checkbox in the Downloads panel and is enabled by default.</p>
+        </div>
+        <div class="shot"><img src="dsm-ui-downloads-en.png" alt="OnlyFans DL download options"></div>
+      </div>
+    </section>
 
     <section>
       <div class="wrap split">
@@ -118,8 +128,7 @@
 
   <footer>
     <div class="wrap">
-      Unofficial client. Use only your own account and content you are allowed to save. No DRM bypass,
-      no purchase automation and no challenge bypass. <a href="https://github.com/Noa3/Synology-DSM-OnlyfansDownloader">GitHub</a>
+      Unofficial client. Use only your own account and content you are allowed to save. DRM-protected videos are decrypted with Widevine rather than bypassed, and that needs an FFmpeg package; no purchase automation and no challenge bypass. <a href="https://github.com/Noa3/Synology-DSM-OnlyfansDownloader">GitHub</a>
       · <a href="de/index.html">Deutsch</a> · <a href="fr/index.html">Français</a> · <a href="es/index.html">Español</a>
       · <a href="it/index.html">Italiano</a> · <a href="nl/index.html">Nederlands</a> · <a href="pt/index.html">Português</a>
     </div>

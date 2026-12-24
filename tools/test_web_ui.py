@@ -139,10 +139,30 @@ def main() -> None:
                     page.click('#refresh-button')
                     expect(page.locator('#job-progress')).to_have_attribute('aria-valuenow', '30')
                     if '--screenshots' in sys.argv:
-                        page.screenshot(path=str(ROOT / 'docs/dsm-ui-dashboard-en.png'), full_page=True)
-                        page.select_option('#language-select', 'de')
-                        page.screenshot(path=str(ROOT / 'docs/dsm-ui-dashboard.png'), full_page=True)
+                        # Every language page in docs/ links its own dashboard
+                        # shot, so regenerate all of them, not just two.
+                        shots = {'en': 'dsm-ui-dashboard-en.png', 'de': 'dsm-ui-dashboard.png',
+                                 'fr': 'dsm-ui-dashboard-fr.png', 'es': 'dsm-ui-dashboard-es.png',
+                                 'it': 'dsm-ui-dashboard-it.png', 'nl': 'dsm-ui-dashboard-nl.png',
+                                 'pt': 'dsm-ui-dashboard-pt.png'}
+                        for language, filename in shots.items():
+                            page.select_option('#language-select', language)
+                            page.click('[data-tab="dashboard"]')
+                            # .tab-panel fades in; without this the shot catches
+                            # the panel mid-animation and looks washed out.
+                            page.screenshot(path=str(ROOT / 'docs' / filename),
+                                            full_page=True, animations='disabled')
+                        # The download options carry the DRM setting; keep one
+                        # English and one German shot of that panel current.
+                        for language, filename in (('en', 'dsm-ui-downloads-en.png'),
+                                                   ('de', 'dsm-ui-downloads.png')):
+                            page.select_option('#language-select', language)
+                            page.click('[data-tab="downloads"]')
+                            expect(page.locator('#opt-drm')).to_be_visible()
+                            page.screenshot(path=str(ROOT / 'docs' / filename),
+                                            full_page=True, animations='disabled')
                         page.select_option('#language-select', 'en')
+                        page.click('[data-tab="dashboard"]')
                     # A healthy service with a failed event endpoint is not
                     # mislabelled "unreachable"; current job stays on screen.
                     page.route('**/api/jobs/*', lambda route: route.fulfill(status=503, json={'error': 'fixture outage'}))
