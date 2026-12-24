@@ -1,5 +1,9 @@
 # Testbericht — OnlyFans DL für Synology DSM 2.8.0-9
 
+> **2.9.0-10:** Das DSM-Fenster wurde mit echtem nginx und Chromium in einem
+> simulierten DSM-Desktop getestet. Auf DSM-Hardware ist es **AUSSTEHEND**. Die
+> folgenden Werte stammen von 2.8.0-9.
+
 Build-Datum: **2026-11-07**
 Zielplattform: **Synology DS723+ (r1000), DSM 7.2, Python 3.13 aus SynoCommunity**
 Testumgebung: Windows 11, CPython 3.13.12, Chromium/Playwright

@@ -14,7 +14,7 @@
   }
 
   async function request(url, payload) {
-    const response = await fetch(url, {
+    const response = await fetch(window.ofdlDsm.url(url), {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
@@ -49,18 +49,20 @@
     submit.textContent = mode === 'setup' ? t('Wird gespeichert …') : t('Wird angemeldet …');
     try {
       if (mode === 'setup') {
-        await request('/api/setup', { password: value, confirm: confirm.value });
+        await request('/api/setup', {
+          password: value, confirm: confirm.value, ticket: await window.ofdlDsm.ticket(),
+        });
       } else {
         await request('/api/login', { password: value });
       }
-      window.location.replace('/');
+      window.location.replace('./');
     } catch (error) {
       if (error.status === 401 && error.data && error.data.setup_required) {
-        window.location.replace('/setup');
+        window.location.replace('./setup');
         return;
       }
       if (error.status === 409 && mode === 'setup') {
-        window.location.replace('/login');
+        window.location.replace('./login');
         return;
       }
       setError(t(error.message) || t('Anmeldung fehlgeschlagen.'));
@@ -71,5 +73,24 @@
     }
   });
 
+  /* In the DSM window an administrator is already signed in to DSM. If that
+   * does not work, the password form simply stays usable. */
+  async function signInWithDsm() {
+    const key = 'ofdl_dsm_login';
+    try {
+      // At most one attempt per 10 s, so a rejected session cannot loop.
+      const wait = Number(sessionStorage.getItem(key) || 0) + 10000 - Date.now();
+      if (wait > 0) await new Promise((resolve) => { setTimeout(resolve, Math.min(wait, 10000)); });
+      sessionStorage.setItem(key, String(Date.now()));
+    } catch (_) { return; }
+    const ticket = await window.ofdlDsm.ticket();
+    if (!ticket) return;
+    try {
+      await request('/api/dsm-login', { ticket });
+      window.location.replace('./');
+    } catch (_) { /* Keep the password form. */ }
+  }
+
   password.focus();
+  if (window.ofdlDsm.embedded && mode === 'login') signInWithDsm();
 })();

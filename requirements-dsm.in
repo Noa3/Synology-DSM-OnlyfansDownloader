@@ -5,5 +5,6 @@
 requests==2.34.2
 PySocks==1.7.1
 m3u8==6.0.0
+# Newest Pillow with a manylinux2014 wheel; 12.3+ needs manylinux_2_28.
 Pillow==12.2.0
-curl_cffi==0.17.0
+curl_cffi==0.17.1

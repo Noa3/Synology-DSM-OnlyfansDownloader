@@ -15,7 +15,7 @@ pip-Befehle** erforderlich.
 
 ## 2. Paket installieren
 
-1. Die Datei `OnlyFansDL-r1000-dsm72_2.8.0-9.spk` aus dem Release herunterladen.
+1. Die Datei `OnlyFansDL-r1000-dsm72_2.9.0-10.spk` aus dem Release herunterladen.
 2. Package Center → **Manuell installieren** → Datei auswählen.
 3. DSM zeigt die Abhängigkeit **Python 3.13** an und installiert sie
    automatisch aus der SynoCommunity-Quelle.
@@ -31,18 +31,20 @@ Falls die Installation mit „Python 3.13 nicht gefunden“ abbricht:
 
 ## 3. Oberfläche öffnen
 
-Nach der Installation erscheint **OnlyFans DL** im DSM-Hauptmenü. Alternativ im
-Package Center auf **Öffnen** klicken oder direkt aufrufen:
+Nach der Installation **OnlyFans DL** im DSM-Hauptmenü öffnen oder im Package
+Center auf **Öffnen** klicken. Es erscheint als Fenster auf dem DSM-Desktop.
+DSM-Administratoren werden automatisch angemeldet, alle anderen nutzen das im
+Wizard gesetzte Passwort. Fenster schliessen stoppt keine Downloads.
+
+Falls das Fenster nicht funktioniert, dieselbe Oberfläche im Browser öffnen und
+mit dem Wizard-Passwort anmelden:
 
 ```
 http://<NAS-IP>:8765/
 ```
 
-Die Oberfläche läuft auf Port **8765**. Wenn der Port belegt ist, meldet DSM
-beim Installieren einen Portkonflikt; in diesem Fall den belegenden Dienst
-ändern (der Port ist im Paket fest eingestellt).
-
-Anmelden mit dem im Wizard gesetzten Passwort.
+Der Dienst nutzt fest den Port **8765**. Ist er belegt, startet das Paket nicht;
+in `service.log` steht dann „cannot bind“.
 
 ## 4. Downloadordner auswählen
 

@@ -147,7 +147,7 @@
     let response;
     let data = null;
     try {
-      response = await fetch(path, init);
+      response = await fetch(window.ofdlDsm.url(path), init);
       const text = await response.text();
       try { data = JSON.parse(text); } catch (_) { /* Report malformed responses below. */ }
     } finally { clearTimeout(timer); }
@@ -156,7 +156,7 @@
       // Already decoded under the same timeout as the request.
     }
     if (response.status === 401) {
-      window.location.replace('/login');
+      window.location.replace('./login');
       state.authExpired = true;
       const error = new Error(t('Anmeldung abgelaufen. Bitte erneut anmelden.'));
       error.status = 401;
@@ -531,7 +531,7 @@
         : t(job.error || 'Sitzungstest fehlgeschlagen.');
     } else if (job.kind === 'preview') {
       if (job.status === 'completed' && result.url && state.previewRequested) {
-        window.open(result.url, '_blank', 'noopener');
+        window.open(window.ofdlDsm.url(result.url), '_blank', 'noopener');
       } else {
         toast(t(result.message || job.error || 'Vorschau nicht verfügbar.'), job.status === 'completed' ? '' : 'bad');
       }
@@ -1258,7 +1258,7 @@
     $('refresh-button').addEventListener('click', () => poll());
     $('logout-button').addEventListener('click', async () => {
       try { await api('/api/logout', { method: 'POST', body: {} }); } catch (_) { /* ignore */ }
-      window.location.replace('/login');
+      window.location.replace('./login');
     });
 
     $('browse-folder').addEventListener('click', () => showTab('settings'));

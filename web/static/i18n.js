@@ -452,7 +452,8 @@
   async function detectLanguage() {
     let hint = '';
     try {
-      hint = normalizeLanguage(new URLSearchParams(location.search).get('dsm_lang'));
+      hint = normalizeLanguage(window.ofdlDsm.language())
+        || normalizeLanguage(new URLSearchParams(location.search).get('dsm_lang'));
       if (!hint) {
         for (const cookie of document.cookie.split(';')) {
           const [key, value] = cookie.trim().split('=');
@@ -465,7 +466,7 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2000);
     try {
-      const response = await fetch('/api/locale', { signal: controller.signal, cache: 'no-store' });
+      const response = await fetch('./api/locale', { signal: controller.signal, cache: 'no-store' });
       if (response.ok) hint = normalizeLanguage((await response.json()).language);
     } catch (_) { /* Standalone/local run or unavailable DSM config. */ }
     finally { clearTimeout(timer); }

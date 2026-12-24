@@ -50,11 +50,10 @@ class PackageTests(unittest.TestCase):
             key, _, value = line.partition('=')
             values[key] = value.strip('"')
         self.assertEqual(values['package'], 'OnlyFansDL')
-        self.assertEqual(values['version'], '2.8.0-9')
+        self.assertEqual(values['version'], self.build_spk.VERSION)
         self.assertEqual(values['arch'], 'r1000')
         self.assertEqual(values['os_min_ver'], '7.2-64570')
-        self.assertEqual(values['adminport'], '8765')
-        self.assertEqual(values['adminurl'], '/')
+        self.assertEqual(values['dsmappname'], 'SYNO.SDS.OnlyFansDL.Instance')
         self.assertIn('python313', values['install_dep_packages'])
         self.assertEqual(values['checksum'], hashlib.md5(package).hexdigest())
 
@@ -88,6 +87,9 @@ class PackageTests(unittest.TestCase):
             self.assertIn('web/index.html', pkg_names)
             self.assertIn('web/static/app.js', pkg_names)
             self.assertIn('ui/config', pkg_names)
+            self.assertIn('ui/onlyfansdl.js', pkg_names)
+            self.assertIn('nginx/dsm.onlyfansdl.conf', pkg_names)
+            self.assertEqual(pkg.getmember('ui/session.cgi').mode & 0o777, 0o755)
             self.assertIn('onlyfans-dl.py', pkg_names)
             self.assertIn('requirements-dsm.lock', pkg_names)
             self.assertFalse(any('__pycache__' in name or name.endswith('.pyc') for name in pkg_names))
@@ -126,9 +128,9 @@ class PackageTests(unittest.TestCase):
             # would silently ignore, leaving the first-install hash active.
             self.assertFalse(any(item.get('type') == 'password' for item in document[0]['items']))
         config = json.loads(ui_data)
-        app = config['.url']['com.noa3.onlyfansdl']
-        self.assertEqual(app['port'], '8765')
-        self.assertEqual(app['url'], '/')
+        app = config['onlyfansdl.js']['SYNO.SDS.OnlyFansDL.Instance']
+        self.assertEqual(app['type'], 'app')
+        self.assertEqual(app['version'], self.build_spk.VERSION)
 
     def test_shell_scripts_parse(self):
         candidates = [Path(r'C:\Program Files\Git\bin\bash.exe'),

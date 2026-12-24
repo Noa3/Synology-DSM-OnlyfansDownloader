@@ -1,5 +1,9 @@
 # Test report — OnlyFans DL for Synology DSM 2.8.0-9
 
+> **2.9.0-10:** The DSM window was tested with real nginx and Chromium in a
+> simulated DSM desktop. On DSM hardware it is **PENDING**. The figures below are
+> from 2.8.0-9.
+
 Build date: **2026-11-07**
 Target platform: **Synology DS723+ (r1000), DSM 7.2, Python 3.13 from SynoCommunity**
 Test environment: Windows 11, CPython 3.13.12, Chromium/Playwright

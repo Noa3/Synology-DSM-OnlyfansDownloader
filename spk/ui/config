@@ -1,16 +1,19 @@
 {
-  ".url": {
-    "com.noa3.onlyfansdl": {
-      "type": "url",
-      "icon": "images/icon_{0}.png",
+  "onlyfansdl.js": {
+    "SYNO.SDS.OnlyFansDL.Instance": {
+      "type": "app",
+      "version": "@VERSION@",
       "title": "OnlyFans DL",
       "desc": "Nativer Downloader für Synology DSM",
-      "url": "/",
-      "port": "8765",
-      "protocol": "http",
+      "icon": "images/icon_{0}.png",
+      "allowMultiInstance": false,
       "allUsers": false,
-      "grantPrivilege": "all",
-      "advanceGrantPrivilege": true
+      "appWindow": "SYNO.SDS.OnlyFansDL.Main"
+    },
+    "SYNO.SDS.OnlyFansDL.Main": {
+      "type": "lib",
+      "title": "OnlyFans DL",
+      "icon": "images/icon_{0}.png"
     }
   }
 }

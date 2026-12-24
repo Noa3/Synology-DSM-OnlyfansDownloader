@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hmac
+import ipaddress
 import json
 import logging
 import logging.handlers
@@ -31,7 +32,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from ..auth import SessionError, parse_session
 from ..common import AppError
-from . import DEFAULT_PORT, DEFAULT_SHARE_NAME, PACKAGE_VERSION, SERVICE_VERSION
+from . import DEFAULT_PORT, DEFAULT_SHARE_NAME, DSM_PREFIX, PACKAGE_VERSION, SERVICE_VERSION
 from . import db as control_db
 from .config import (Paths, allowed_roots, default_output_dir, directory_is_writable,
                      ensure_dirs, human_bytes, path_is_allowed, resolve_paths,
@@ -41,7 +42,7 @@ from .jobs import (CATEGORIES, normalize_download_options, normalize_preview,
                     public_job, resolve_output_dir, json_safe, normalize_renewal, parse_profiles)
 from .locale import dsm_language
 from .processes import register_worker, signal_worker
-from .security import (LoginLimiter, SecurityError, SessionStore, new_csrf, new_token,
+from .security import (LoginLimiter, SecurityError, SessionStore, consume_ticket, new_csrf, new_token,
                        redact_proxy, sanitize_text, set_password, verify_password)
 
 LOG = logging.getLogger('ofdl.dsm.service')
@@ -50,6 +51,8 @@ MAX_JSON_BYTES = 256 * 1024
 MAX_SESSION_IMPORT_BYTES = 2 * 1024 * 1024
 MAX_STATIC_BYTES = 2 * 1024 * 1024
 COOKIE_NAME = 'ofdl_session'
+# Cookies ignore ports, so the DSM window needs a name of its own.
+DSM_COOKIE_NAME = 'ofdl_dsm_session'
 STATIC_EXTENSIONS = {'.css', '.js', '.svg', '.png', '.ico', '.webmanifest', '.woff2'}
 
 
@@ -866,7 +869,7 @@ class RequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         # Do not log query strings or cookies.
         path = unquote(urlsplit(self.path).path)
-        LOG.info('%s %s %s', self.client_address[0], self.command, path[:300])
+        LOG.info('%s %s %s', self._client(), self.command, path[:300])
 
     def _common_headers(self) -> None:
         self.send_header('X-Content-Type-Options', 'nosniff')
@@ -958,10 +961,29 @@ class RequestHandler(BaseHTTPRequestHandler):
             raise HTTPError(400, 'Es wird ein JSON-Objekt erwartet.')
         return value
 
+    # -- DSM window -------------------------------------------------------
+    def _prefix(self) -> str:
+        """Public path prefix when the request came through DSM's web server."""
+        if (self.client_address[0] == '127.0.0.1'
+                and getattr(self, 'headers', None) is not None
+                and self.headers.get('X-Forwarded-Prefix') == DSM_PREFIX):
+            return DSM_PREFIX
+        return ''
+
+    def _client(self) -> str:
+        # Otherwise all window users would share one login lockout (127.0.0.1).
+        if self._prefix():
+            with suppress(ValueError):
+                return str(ipaddress.ip_address(self.headers.get('X-Real-IP', '')))
+        return self.client_address[0]
+
+    def _cookie_name(self) -> str:
+        return DSM_COOKIE_NAME if self._prefix() else COOKIE_NAME
+
     # -- auth -------------------------------------------------------------
     def _session_token(self) -> str | None:
         cookies = _parse_cookies(self.headers.get('Cookie', ''))
-        return cookies.get(COOKIE_NAME)
+        return cookies.get(self._cookie_name())
 
     def _session(self) -> tuple[str, dict[str, Any]] | None:
         token = self._session_token()
@@ -1000,11 +1022,11 @@ class RequestHandler(BaseHTTPRequestHandler):
         secure = (os.environ.get('OFDL_COOKIE_SECURE') == '1'
                   or (self.headers.get('X-Forwarded-Proto', '').lower() == 'https'))
         suffix = '; Secure' if secure else ''
-        self._cookie = (f'{COOKIE_NAME}={token}; HttpOnly; SameSite=Strict; Path=/; '
+        self._cookie = (f'{self._cookie_name()}={token}; HttpOnly; SameSite=Strict; Path={self._prefix()}/; '
                         f'Max-Age={SESSION_SECONDS}{suffix}')
 
     def _clear_cookie(self) -> None:
-        self._cookie = f'{COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
+        self._cookie = f'{self._cookie_name()}=; HttpOnly; SameSite=Strict; Path={self._prefix()}/; Max-Age=0'
 
     def _extra_headers(self) -> dict[str, str]:
         cookie = getattr(self, '_cookie', None)
@@ -1223,7 +1245,7 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def _send_redirect(self, location: str) -> None:
         self._send(302, 'text/plain; charset=utf-8', b'', cache='no-store',
-                   extra={'Location': location})
+                   extra={'Location': self._prefix() + location})
 
     def _status(self) -> dict[str, Any]:
         """Return a partial status rather than failing the whole UI.
@@ -1348,6 +1370,9 @@ class RequestHandler(BaseHTTPRequestHandler):
     def _route_post_unlocked(self, path: str, query: dict[str, list[str]]) -> None:
         if path == '/api/login':
             self._login()
+            return
+        if path == '/api/dsm-login':
+            self._dsm_login()
             return
         if path == '/api/setup':
             self._setup()
@@ -1482,7 +1507,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         password = body.get('password')
         if not isinstance(password, str):
             raise HTTPError(400, 'Passwort fehlt.')
-        client = self.client_address[0]
+        client = self._client()
         if not self.state.limiter.allow(client):
             raise HTTPError(429, 'Zu viele fehlgeschlagene Anmeldungen. Bitte eine Minute warten.')
         with control_db.connect(self.state.paths.db) as db:
@@ -1497,10 +1522,31 @@ class RequestHandler(BaseHTTPRequestHandler):
         self._set_cookie(token)
         self.send_json(200, {'ok': True, 'csrf': csrf}, extra=self._extra_headers())
 
+    def _redeem_dsm_ticket(self, body: dict[str, Any]) -> str:
+        if not self._prefix() or not self._same_origin():
+            raise HTTPError(403, 'Nur im DSM-Fenster verfügbar.')
+        user = consume_ticket(self.state.paths.tickets, body.get('ticket'))
+        if user is None:
+            raise HTTPError(403, 'DSM-Anmeldung ungültig oder abgelaufen.')
+        return user
+
+    def _dsm_login(self) -> None:
+        user = self._redeem_dsm_ticket(self.read_json())
+        if not self.state.password_configured():
+            raise HTTPError(409, 'Es ist noch kein Passwort eingerichtet.')
+        LOG.info('DSM administrator signed in: %s', sanitize_text(user, 100))
+        token, csrf = self.state.create_session()
+        self._set_cookie(token)
+        self.send_json(200, {'ok': True, 'csrf': csrf}, extra=self._extra_headers())
+
     def _setup(self) -> None:
         if self.state.password_configured():
             raise HTTPError(409, 'Das Passwort ist bereits eingerichtet.')
         body = self.read_json()
+        if self._prefix():
+            # DSM may be reachable from outside the LAN: only a DSM
+            # administrator may choose the first password there.
+            self._redeem_dsm_ticket(body)
         password = body.get('password')
         confirm = body.get('confirm')
         if not isinstance(password, str) or password != confirm:

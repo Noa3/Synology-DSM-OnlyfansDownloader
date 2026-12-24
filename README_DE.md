@@ -51,14 +51,15 @@ nicht über SSH.
    - Name: `SynoCommunity`
    - Ort: `https://packages.synocommunity.com/`
    - Die Quelle muss vertrauenswürdig sein; DSM zeigt ggf. einen Hinweis.
-2. **`OnlyFansDL-r1000-dsm72_2.8.0-9.spk` herunterladen** (Release-Seite dieses
+2. **`OnlyFansDL-r1000-dsm72_2.9.0-10.spk` herunterladen** (Release-Seite dieses
    Repositories) und in Package Center → Manuell installieren auswählen.
 3. Package Center installiert **Python 3.13 automatisch** als Abhängigkeit.
    Falls die Laufzeit fehlt, zuerst `Python 3.13` aus SynoCommunity installieren.
 4. Im Installationsdialog ein **Web-Passwort** (mindestens 10 Zeichen) festlegen.
    Es wird nur auf dem NAS gespeichert.
-5. Nach der Installation **OnlyFans DL** im DSM-Hauptmenü öffnen oder
-   `http://<NAS-IP>:8765/` aufrufen und mit dem Passwort anmelden.
+5. Nach der Installation **OnlyFans DL** im DSM-Hauptmenü öffnen. Es erscheint
+   als Fenster auf dem DSM-Desktop; DSM-Administratoren werden automatisch
+   angemeldet. `http://<NAS-IP>:8765/` mit dem Web-Passwort bleibt als Ausweg.
 6. In DSM **Systemsteuerung → Gemeinsamer Ordner → gewünschte Freigabe →
    Bearbeiten → Berechtigungen → Systeminterner Benutzer** dem Konto
    `sc-onlyfansdl` **Lesen/Schreiben** erlauben. Dann in der App unter
@@ -179,8 +180,8 @@ python tools/fetch_wheels.py
 python tools/build_spk.py
 
 # Ergebnis
-# dist/OnlyFansDL-r1000-dsm72_2.8.0-9.spk
-# dist/OnlyFansDL-r1000-dsm72_2.8.0-9.spk.sha256
+# dist/OnlyFansDL-r1000-dsm72_2.9.0-10.spk
+# dist/OnlyFansDL-r1000-dsm72_2.9.0-10.spk.sha256
 ```
 
 Der Build benötigt keinen Synology-Toolchain und kein Linux. Die Wheels werden aus
@@ -222,10 +223,12 @@ klare Trennung zwischen „lokal geprüft“ und „auf DSM-Hardware geprüft“
 
 ## DSM-Fenster und vereinfachter Login
 
-Ein Fenster im DSM-Desktop ist grundsätzlich möglich, braucht aber eine
-HTTPS-/Same-Origin-Integration. Einfaches Einbetten von HTTP-Port 8765 würde
-bei HTTPS-DSM an Mixed Content und dem Klickschutz scheitern. **2.8.0-9 öffnet
-weiterhin die Browseroberfläche**; Sicherheitsheader werden nicht abgeschaltet.
+Seit 2.9.0-10 öffnet sich die App als Fenster auf dem DSM-Desktop. Downloads laufen
+im Paketdienst: Fenster schliessen, von DSM abmelden oder den Computer ausschalten
+stoppt sie nicht. Das Fenster nutzt Adresse und Zertifikat von DSM selbst. Fenster
+und Anmeldung wurden in einer Simulation getestet, noch nicht auf DSM-Hardware.
+
+![Simuliertes DSM-Fenster](docs/dsm-window.png)
 
 Die Sitzung lässt sich geführt per cURL-Text oder HAR/JSON-Dateiauswahl
 importieren. Dateiauswahl allein sendet nichts; erst **Importieren** überträgt

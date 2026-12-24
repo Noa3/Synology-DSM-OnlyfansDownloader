@@ -6,10 +6,12 @@ belong to the short-lived worker process.  See ``docs/ARCHITECTURE.md``.
 """
 from __future__ import annotations
 
-SERVICE_VERSION = '2.8.0'
-PACKAGE_REVISION = '9'
+SERVICE_VERSION = '2.9.0'
+PACKAGE_REVISION = '10'
 PACKAGE_VERSION = f'{SERVICE_VERSION}-{PACKAGE_REVISION}'
 DEFAULT_PORT = 8765
+# Route in DSM's own web server (spk/nginx); the desktop window uses it.
+DSM_PREFIX = '/webman/3rdparty/OnlyFansDL/app'
 DEFAULT_SHARE_NAME = 'OnlyFansDL'
 DEFAULT_SUBFOLDER = 'OnlyFans'
 JOB_KINDS = ('test_session', 'subscriptions', 'download', 'preview', 'offers_scan', 'free_renew')

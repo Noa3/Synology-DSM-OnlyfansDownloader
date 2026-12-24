@@ -50,14 +50,15 @@ The package source is required because Synology itself does not provide Python
    - Name: `SynoCommunity`
    - Location: `https://packages.synocommunity.com/`
    - The source must be trusted; DSM may show a notice.
-2. **Download `OnlyFansDL-r1000-dsm72_2.8.0-9.spk`** (from this repository's
+2. **Download `OnlyFansDL-r1000-dsm72_2.9.0-10.spk`** (from this repository's
    releases) and choose Package Center → Manual Install.
 3. Package Center installs **Python 3.13 automatically** as a dependency. If the
    runtime is missing, install `Python 3.13` from SynoCommunity first.
 4. In the install wizard, set a **web password** (at least 10 characters). It is
    stored only on the NAS.
-5. After installation, open **OnlyFans DL** from the DSM main menu or visit
-   `http://<NAS-IP>:8765/` and sign in with that password.
+5. After installation, open **OnlyFans DL** from the DSM main menu. It opens as
+   a window on the DSM desktop; DSM administrators are signed in automatically.
+   `http://<NAS-IP>:8765/` with the web password remains available as a fallback.
 6. In DSM, open **Control Panel → Shared Folder → the desired share → Edit →
    Permissions → System internal user** and grant `sc-onlyfansdl`
    **Read/Write**. Then in the app open **Settings → Library path**, choose an
@@ -169,8 +170,8 @@ python tools/fetch_wheels.py
 python tools/build_spk.py
 
 # Result
-# dist/OnlyFansDL-r1000-dsm72_2.8.0-9.spk
-# dist/OnlyFansDL-r1000-dsm72_2.8.0-9.spk.sha256
+# dist/OnlyFansDL-r1000-dsm72_2.9.0-10.spk
+# dist/OnlyFansDL-r1000-dsm72_2.9.0-10.spk.sha256
 ```
 
 The build needs no Synology toolchain and no Linux. Wheels are downloaded from
@@ -212,10 +213,12 @@ security, API, worker, package layout). Results and the clear distinction betwee
 
 ## DSM window and simplified login
 
-A window inside the DSM desktop is generally possible but needs an HTTPS /
-same-origin integration. Simple embedding of HTTP port 8765 would fail on
-HTTPS DSM due to mixed content and click protection. **2.8.0-9 still opens the
-browser interface**; security headers are not disabled.
+Since 2.9.0-10 the app opens as a window on the DSM desktop. Downloads run in the
+package service: closing the window, signing out of DSM or switching off the
+computer does not stop them. The window uses DSM's own address and certificate.
+The window and its sign-in were tested in a simulation, not yet on DSM hardware.
+
+![Simulated DSM window](docs/dsm-window.png)
 
 The session can be imported with a guided cURL text or a HAR/JSON file picker.
 Selecting a file alone sends nothing; only **Import** transfers the session. An

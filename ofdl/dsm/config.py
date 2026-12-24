@@ -34,6 +34,10 @@ class Paths:
         return self.data / 'control.sqlite3'
 
     @property
+    def tickets(self) -> Path:
+        return self.pkgvar / 'run' / 'tickets'
+
+    @property
     def session_file(self) -> Path:
         return self.data / 'session.json'
 

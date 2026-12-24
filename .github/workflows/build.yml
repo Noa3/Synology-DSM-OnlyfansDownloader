@@ -14,8 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Install worker dependencies for tests
@@ -24,11 +24,13 @@ jobs:
         run: python tools/fetch_wheels.py
       - name: Build the SPK twice (reproducibility is checked by the test)
         run: python tools/build_spk.py
+      - name: Install nginx for the DSM window route test
+        run: sudo apt-get update && sudo apt-get install -y nginx-light
       - name: Run DSM tests
         run: |
           python -m unittest discover -s tests -p 'test_dsm_*.py'
       - name: Upload SPK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: OnlyFansDL-r1000-dsm72
           path: |

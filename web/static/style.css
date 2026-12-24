@@ -348,3 +348,65 @@ td.path { font-family: var(--mono); font-size: .78rem; }
   .tabs { padding-left: 12px; padding-right: 12px; }
   .content { padding: 14px; }
 }
+
+/* DSM desktop window: light, with a side list like DSM's own applications. */
+[data-dsm] {
+  color-scheme: light;
+  --bg: #fff;
+  --bg-2: #f5f7fa;
+  --bg-3: #ebf0f5;
+  --line: #d3dbe4;
+  --line-soft: #e4e9ef;
+  --text: #28323c;
+  --muted: #5d6b79;
+  --accent: #0670d4;
+  --accent-2: #0670d4;
+  --danger: #c62f3d;
+  --warn: #8a5a00;
+  --ok: #16794a;
+  --radius: 6px;
+  --shadow: 0 8px 28px rgba(30, 45, 60, .2);
+}
+[data-dsm] body { background: var(--bg); font-size: 14px; }
+[data-dsm] :is(.auth-card, .card, .modal-card, .toast) { background: #fff; }
+[data-dsm] :is(input, textarea, select, .creator-list, .folder-list, .root-list, .storage-check) { background-color: #fff; }
+[data-dsm] :is(input, textarea, select):focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 112, 212, .14); }
+[data-dsm] .card:focus-within { border-color: var(--line); }
+[data-dsm] button { border-radius: 4px; background: #fff; }
+[data-dsm] button:hover { background: var(--bg-3); border-color: #b4c0cc; }
+[data-dsm] button.primary { background: var(--accent); color: #fff; }
+[data-dsm] button.danger { background: #fff; color: var(--danger); }
+[data-dsm] :is(.progress, .pill) { background: var(--bg-3); }
+[data-dsm] .notice { background: #fff8e8; }
+[data-dsm] .notice.bad { background: #fdeeef; color: var(--danger); }
+[data-dsm] code { background: var(--bg-3); }
+[data-dsm] .modal { background: rgba(30, 45, 60, .45); }
+/* The DSM window already shows the name; closing it replaces signing out. */
+[data-dsm] :is(#logout-button, .topbar .brand-mark, .topbar strong, .eyebrow, .auth-card .brand-mark) { display: none; }
+[data-dsm] .topbar { background: var(--bg-2); backdrop-filter: none; padding: 8px 16px; }
+[data-dsm] .workspace-heading { margin-bottom: 14px; }
+[data-dsm] .workspace-heading h1 { font-size: 1.25rem; }
+[data-dsm] .content { padding: 18px; max-width: none; margin: 0; }
+
+@media (min-width: 700px) {
+  [data-dsm] .app-page {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 190px minmax(0, 1fr);
+    height: 100vh;
+    overflow: hidden;
+  }
+  [data-dsm] .topbar { grid-column: 1 / -1; }
+  [data-dsm] .tabs {
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 8px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line-soft);
+    background: var(--bg-2);
+    overflow: auto;
+  }
+  [data-dsm] .tab { text-align: left; padding: 9px 12px; border: 0; font-weight: 500; background: transparent; color: var(--text); }
+  [data-dsm] .tab:hover { background: var(--bg-3); }
+  [data-dsm] .tab.active { background: #d9e9fa; color: #0559a8; font-weight: 600; }
+  [data-dsm] .content { overflow: auto; }
+}

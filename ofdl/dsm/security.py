@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import tempfile
 import threading
@@ -227,6 +228,30 @@ class LoginLimiter:
         with self._lock:
             self._failures.pop(key, None)
             self._locked_until.pop(key, None)
+
+
+def consume_ticket(folder: Path, ticket: Any, max_age: float = 60.0) -> str | None:
+    """Redeem a one-time DSM sign-in ticket left by ``ui/session.cgi``.
+
+    Only the package account can write to the private folder. Returns the DSM
+    user name, or None if the ticket is unknown, expired or already used.
+    """
+    if not isinstance(ticket, str) or not re.fullmatch(r'[0-9a-f]{64}', ticket):
+        return None
+    now = time.time()
+    try:
+        for item in folder.iterdir():
+            if abs(now - item.lstat().st_mtime) > max_age:
+                item.unlink(missing_ok=True)
+        path = folder / hashlib.sha256(ticket.encode('ascii')).hexdigest()
+        if path.is_symlink():
+            return None
+        user = path.read_text(encoding='utf-8', errors='replace')[:256]
+        # Exactly one request can remove the file, so a ticket works once.
+        path.unlink()
+    except OSError:
+        return None
+    return user or None
 
 
 def new_token() -> str:

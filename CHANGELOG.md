@@ -1,5 +1,19 @@
 # Changes from the supplied onlyfans-dl.py
 
+## DSM 2.9.0-10 — window on the DSM desktop
+
+- Open as a native DSM window instead of a separate browser page. A route in
+  DSM's own web server serves the interface under DSM's address and certificate.
+- Sign DSM administrators in automatically with a one-time ticket; the web
+  password stays as a fallback and for other users.
+- Use a light layout with a side list inside the window. The page on port 8765
+  keeps its look and still works.
+- Show a hint and reconnect by itself while the package is stopped.
+- Count failed logins per client address behind DSM's web server.
+- Update certifi, charset-normalizer, curl_cffi, idna, urllib3 and the CI actions.
+- The desktop icon has a new internal name: pin it to the desktop again, and
+  review **Application Privileges** if you had granted other users access.
+
 ## DSM 2.8.0-9 — preserve settings and session across upgrades
 
 - Create a private snapshot before every upgrade (`preupgrade`) with a

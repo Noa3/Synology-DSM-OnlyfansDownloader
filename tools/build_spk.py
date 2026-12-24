@@ -21,18 +21,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'OnlyFansDL'
-VERSION = '2.8.0-9'
+VERSION = '2.9.0-10'
 ARCH = 'r1000'
 DSM_MIN = '7.2-64570'
-PORT = '8765'
-DEFAULT_EPOCH = int(datetime(2026, 11, 7, tzinfo=timezone.utc).timestamp())
+DEFAULT_EPOCH = int(datetime(2026, 12, 24, tzinfo=timezone.utc).timestamp())
 APP_FILES = ['onlyfans-dl.py', 'requirements.txt', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md']
 PACKAGE_DIRS = ['ofdl', 'web', 'wheelhouse']
 SCRIPT_FILES = ['preinst', 'preuninst', 'postuninst', 'preupgrade', 'start-stop-status']
 EXECUTABLES = {'onlyfans-dl.py', 'start-stop-status', 'preinst', 'postinst',
-               'preuninst', 'postuninst', 'preupgrade', 'postupgrade'}
+               'preuninst', 'postuninst', 'preupgrade', 'postupgrade', 'session.cgi'}
 TEXT_SUFFIXES = {'.py', '.sh', '.js', '.css', '.html', '.svg', '.json', '.md',
-                 '.txt', '.lock', '.in', '.webmanifest', '.cfg', '.ini'}
+                 '.txt', '.conf', '.cgi', '.lock', '.in', '.webmanifest', '.cfg', '.ini'}
 TEXT_NAMES = {'VERSION', 'LICENSE', 'LICENSE.txt', 'onlyfans-dl.py', 'config',
               'privilege', 'resource', 'start-stop-status', 'preinst', 'postinst',
               'preuninst', 'postuninst', 'preupgrade', 'postupgrade'}
@@ -194,18 +193,17 @@ def info_text(checksum: str) -> str:
         ('support_url', 'https://github.com/Noa3/Synology-DSM-OnlyfansDownloader/issues'),
         ('helpurl', 'https://github.com/Noa3/Synology-DSM-OnlyfansDownloader'),
         ('thirdparty', 'yes'),
-        ('adminprotocol', 'http'),
-        ('adminport', PORT),
-        ('adminurl', '/'),
         ('dsmuidir', 'ui'),
-        ('dsmappname', 'com.noa3.onlyfansdl'),
+        ('dsmappname', 'SYNO.SDS.OnlyFansDL.Instance'),
         ('silent_install', 'no'),
         ('silent_upgrade', 'yes'),
         ('reloadui', 'yes'),
+        # DSM loads/unloads the window route in nginx/ only on an nginx restart.
+        ('instuninst_restart_services', 'nginx.service'),
+        ('startstop_restart_services', 'nginx.service'),
         ('install_dep_packages', 'python313>=3.13.11-9'),
-        ('changelog', '2.8.0-9: Daily and pre-upgrade snapshots of settings, password hash, '
-                      'library path and session; restore only missing/corrupt data. 2.8.0-9 '
-                      'added permission diagnostics. No automatic updater or ACL changes.'),
+        ('changelog', '2.9.0-10: Opens as a window on the DSM desktop, with DSM administrator '
+                      'sign-in. Downloads continue in the background service. Updated libraries.'),
         ('checksum', checksum),
     ]
     lines = [f'{key}="{value}"' for key, value in values]
@@ -266,6 +264,10 @@ def build(dist: Path, wheelhouse: Path, epoch: int) -> Path:
             wheel.unlink()
     shutil.copy2(lock_path, staging / 'requirements-dsm.lock')
     shutil.copytree(ROOT / 'spk' / 'ui', staging / 'ui')
+    ui_config = staging / 'ui' / 'config'
+    ui_config.write_text(ui_config.read_text(encoding='utf-8').replace('@VERSION@', VERSION),
+                         encoding='utf-8')
+    shutil.copytree(ROOT / 'spk' / 'nginx', staging / 'nginx')
     (staging / 'VERSION').write_text(
         f'{PACKAGE} {VERSION}\nPython 3.13 / manylinux2014 x86_64\nBuilt {epoch}\n',
         encoding='utf-8')

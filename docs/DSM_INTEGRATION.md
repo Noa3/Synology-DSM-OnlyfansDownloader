@@ -1,31 +1,36 @@
 # DSM desktop window and session import
 
-## Current release: 2.8.0-5
+## DSM desktop window (since 2.9.0-10)
 
-The package still opens its standalone web UI. It does not claim to be a
-File Station-style DSM desktop application. App login remains separate from DSM.
+```
+DSM desktop: SYNO.SDS.AppWindow (spk/ui/onlyfansdl.js)
+  └─ iframe /webman/3rdparty/OnlyFansDL/app/   same origin as DSM
+       └─ DSM nginx (spk/nginx/dsm.onlyfansdl.conf) ─► 127.0.0.1:8765
+```
 
-## DSM desktop window: possible, not enabled yet
+- The `web-config` resource worker includes the route in DSM's server block while
+  the package runs. This needs DSM 7.2 and restarts DSM's nginx whenever the
+  package is installed, started or stopped; open DSM transfers may be interrupted.
+- The window is only a view. Jobs belong to the package service and continue when
+  the window is closed. If the service is stopped, the window says so and
+  reconnects by itself.
+- **Sign-in:** `spk/ui/session.cgi` asks DSM's `authenticate.cgi` who is signed in.
+  Members of `administrators` get a random ticket that works once, for 60 seconds;
+  only its hash is stored in the private package folder. The service exchanges it
+  for its own cookie, limited to the window's path. Everyone else, and any failure,
+  gets the normal web password form.
+- **Exposure:** the login page is now reachable wherever DSM is reachable. Failed
+  passwords are limited per client address, DSM cookies are not passed to the
+  service, and choosing the first password through DSM requires an administrator.
+- `X-Frame-Options: SAMEORIGIN` and the content security policy are unchanged.
 
-A DSM desktop window can host a package UI. The community documents a `legacy`
-window (`appWindow`, dimensions) rather than the current `.url` launcher.
-Changing that flag alone is not a secure implementation:
+**Not yet verified on DSM hardware.** The route is tested in real nginx, and the
+window in a simulated desktop. If the window does not work, use
+`http://<NAS-IP>:8765/`.
 
-- HTTPS DSM cannot embed the HTTP service on port 8765 (mixed content).
-- Different ports are different origins. Current `X-Frame-Options: SAMEORIGIN`
-  and CSP `frame-ancestors 'self'` intentionally block that embedding.
-- A robust integration needs an HTTPS, same-origin package gateway/reverse proxy,
-  correct asset/API/cookie paths, authenticated access, and real DSM 7.2 tests.
-- Disabling browser security, allowing arbitrary framing or using a remote
-  credential-capturing proxy is not an acceptable workaround.
-
-No such proxy or speculative DSM configuration is shipped in 2.8.0-5. The
-control service and one-worker memory model are retained.
-
-References:
-
-- [Synology application config](https://help.synology.com/developer-guide/integrate_dsm/config.html)
-- [Community window configuration](https://www.synology-forum.de/wiki/Aufbau_der_Datei_%27config%27)
+References: [web-config worker](https://help.synology.com/developer-guide/resource_acquisition/web_config.html),
+[DSM authentication](https://help.synology.com/developer-guide/integrate_dsm/web_authentication.html).
+The same technique is used by [synology-docker-bridge](https://github.com/moritzfl/synology-docker-bridge).
 
 ## Simplest current session import
 
