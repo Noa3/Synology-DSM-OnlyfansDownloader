@@ -192,11 +192,10 @@ the service and the active worker.
 
 ## Known, unverified points
 
-Linux CI on implementation commit `84a1224ad0292268110014cd363082cd509d634b`:
-[`42532214134`](https://github.com/Noa3/Synology-DSM-OnlyfansDownloader/actions/runs/42532214134),
-`Ran 77 tests in 25.678s`, `OK`, no skips. Includes the real Linux tests for
-worker child groups and service stop without a PID file. **Not a DSM hardware
-test.**
+Linux CI on implementation commit `a7fba00fb2e5c0c80d7e131e9cd683c21e750945`:
+[`51519824921`](https://github.com/Noa3/Synology-DSM-OnlyfansDownloader/actions/runs/51519824921),
+`Ran 86 tests in 32.991s`, `OK`, no skips. Includes the real nginx test for the
+DSM window route. **Not a DSM hardware test.**
 
 - **No real OnlyFans session** and no real media download in this environment.
   API/signature/Cloudflare compatibility can change.

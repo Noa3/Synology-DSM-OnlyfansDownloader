@@ -194,10 +194,10 @@ des Dienstes und des aktiven Workers an.
 
 ## Bekannte, nicht geprüfte Punkte
 
-Linux-CI auf Implementierungscommit `84a1224ad0292268110014cd363082cd509d634b`:
-[`42532214134`](https://github.com/Noa3/Synology-DSM-OnlyfansDownloader/actions/runs/42532214134),
-`Ran 77 tests in 25.678s`, `OK`, keine Skips. Enthält die echten Linux-Tests
-für Worker-Kindgruppen und Dienststop ohne PID-Datei. **Kein DSM-Hardwaretest.**
+Linux-CI auf Implementierungscommit `a7fba00fb2e5c0c80d7e131e9cd683c21e750945`:
+[`51519824921`](https://github.com/Noa3/Synology-DSM-OnlyfansDownloader/actions/runs/51519824921),
+`Ran 86 tests in 32.991s`, `OK`, keine Skips. Enthält den echten nginx-Test für
+die DSM-Fensterroute. **Kein DSM-Hardwaretest.**
 
 - **Keine echte OnlyFans-Sitzung** und kein echter Mediendownload in dieser
   Umgebung. Die API-/Signatur-/Cloudflare-Kompatibilität kann sich ändern.
