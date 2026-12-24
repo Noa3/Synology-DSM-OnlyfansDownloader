@@ -41,7 +41,14 @@ SIG = {'CloudFront-Policy': 'pol', 'CloudFront-Signature': 'sig', 'CloudFront-Ke
 
 
 def make_pssh_b64() -> str:
-    """A real, parseable Widevine PSSH carrying one of the test KIDs."""
+    """A real, parseable Widevine PSSH carrying one of the test KIDs.
+
+    pywidevine is optional at runtime, so manifest-parsing tests must still
+    run without it. The value is the deterministic output of the call below;
+    it is only used as opaque text unless ``HAVE_PSSH`` is set.
+    """
+    if not HAVE_PSSH:
+        return ('AAAAMnBzc2gAAAAA7e+LqXnWSs6jyCfc1R0h7QAAABISEOX2e0ToL9qbU/HHZ2d9974=')
     return PSSH.new(PSSH.SystemId.Widevine,
                     key_ids=[UUID('e5f67b44-e82f-da9b-53f1-c767677df7be')]).dumps()
 
@@ -313,12 +320,26 @@ class FfmpegDiscoveryTests(unittest.TestCase):
             self.assertIsNone(drm.find_ffmpeg())
 
     def test_a_program_that_cannot_run_is_reported_early(self):
+        """A broken FFmpeg is reported by prepare(), not by a per-video failure.
+
+        ``prepare()`` checks the device before FFmpeg, so the device check is
+        stubbed out to keep this about FFmpeg discovery alone.
+        """
         program = self.make('ffmpeg7')
         with patch.dict('os.environ', {drm.FFMPEG_ENV: str(program)}), \
+             patch.object(drm, 'load_device', lambda drm_cdm: object()), \
              patch.object(drm.subprocess, 'run',
                           lambda *a, **k: SimpleNamespace(returncode=127, stderr='not found')):
             with self.assertRaisesRegex(AppError, 'could not be run'):
                 drm.prepare('')
+
+    def test_a_working_program_passes_the_early_check(self):
+        program = self.make('ffmpeg7')
+        with patch.dict('os.environ', {drm.FFMPEG_ENV: str(program)}), \
+             patch.object(drm, 'load_device', lambda drm_cdm: object()), \
+             patch.object(drm.subprocess, 'run',
+                          lambda *a, **k: SimpleNamespace(returncode=0, stderr='ffmpeg version 7')):
+            self.assertIsNone(drm.prepare(''))
 
 
 class BoxStructureTests(unittest.TestCase):
