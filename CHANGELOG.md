@@ -1,5 +1,29 @@
 # Changes from the supplied onlyfans-dl.py
 
+## DSM 2.10.0-12 — first-run setup and translation coverage
+
+- Name a way out when first-run setup cannot get a sign-in ticket. Behind
+  DSM's web server the first password needs a one-time ticket from
+  `session.cgi`, and only the desktop window's frame can request one; a page
+  on that route opened outside the window looked usable and refused every
+  save as an expired sign-in. It now says to open OnlyFans DL from the DSM
+  main menu or to reach the web interface directly, with the address, before
+  the password is typed. A stale ticket keeps its own wording.
+- Translate every message the service returns. The interface keys strings by
+  their German original, so a missing English entry was silent: English users
+  saw German text and nothing failed. 77 strings had no entry, among them
+  every error message raised in `ofdl/dsm/`.
+- Carry placeholder values alongside error templates. The browser resolves a
+  message before substituting `{name}`, so a message already interpolated on
+  the server could never match a translation. Errors now travel as template
+  plus values, and a test asserts each translation keeps the placeholder
+  names its German key declares.
+- Add `tools/i18n_lint.py`, which reports uncovered strings by mirroring what
+  the runtime actually looks up, and `tests/test_dsm_i18n.py`, which runs it
+  so the coverage stays enforced without a CI service.
+  `tools/i18n_allowlist.txt` is reserved for strings that should never be
+  translated — brand names, paths, and words whose spelling already coincides.
+
 ## DSM 2.10.0-11 — download DRM-protected videos
 
 - Decrypt DRM-protected videos with Widevine instead of counting them

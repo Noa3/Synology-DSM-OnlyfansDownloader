@@ -14,7 +14,7 @@ Python or pip commands** are required for installation, setup or operation.
 
 ## 2. Install the package
 
-1. Download `OnlyFansDL-r1000-dsm72_2.10.0-11.spk` from the release.
+1. Download `OnlyFansDL-r1000-dsm72_2.10.0-12.spk` from the release.
 2. Package Center → **Manual Install** → choose the file.
 3. DSM shows the **Python 3.13** dependency and installs it automatically from
    the SynoCommunity source.

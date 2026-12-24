@@ -50,7 +50,7 @@ The package source is required because Synology itself does not provide Python
    - Name: `SynoCommunity`
    - Location: `https://packages.synocommunity.com/`
    - The source must be trusted; DSM may show a notice.
-2. **Download `OnlyFansDL-r1000-dsm72_2.10.0-11.spk`** (from this repository's
+2. **Download `OnlyFansDL-r1000-dsm72_2.10.0-12.spk`** (from this repository's
    releases) and choose Package Center → Manual Install.
 3. Package Center installs **Python 3.13 automatically** as a dependency. If the
    runtime is missing, install `Python 3.13` from SynoCommunity first.
@@ -205,8 +205,8 @@ python tools/fetch_wheels.py
 python tools/build_spk.py
 
 # Result
-# dist/OnlyFansDL-r1000-dsm72_2.10.0-11.spk
-# dist/OnlyFansDL-r1000-dsm72_2.10.0-11.spk.sha256
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-12.spk
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-12.spk.sha256
 ```
 
 The build needs no Synology toolchain and no Linux. Wheels are downloaded from
