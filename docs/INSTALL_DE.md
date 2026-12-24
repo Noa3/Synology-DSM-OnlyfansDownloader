@@ -198,6 +198,7 @@ wieder, wenn derselbe Ordner ausgewählt wird.
 | „Paket benötigt root-Rechte“ / Administratorwarnung | Alte Versionen 2.8.0-1/2.8.0-2 ersetzen. 2.8.0-9 nutzt das SynoCommunity-Privileg-Muster ohne root-/Administratorgruppen-Rechte. Bei weiterer Warnung exakte DSM-Version und Meldung melden. |
 | Downloadordner nicht beschreibbar | In DSM dem Systeminternen Benutzer `sc-onlyfansdl` Lesen/Schreiben nur für die gewünschte Freigabe erlauben; dann den vorhandenen Pfad unter Einstellungen speichern. |
 | Kein DSM-Menüeintrag | Paket neu starten; `reloadui` wird beim Installieren gesetzt. Alternativ `http://<NAS-IP>:8765/` direkt öffnen. |
+| Ersteinrichtung erscheint, jedes Speichern wird abgelehnt | Es wurde nie ein Web-Passwort gesetzt: `install.sh` legt eines nur an, wenn das Passwortfeld im Installations-Wizard ausgefüllt wurde, und installiert sonst ohne. Über DSMs eigene Route (`/webman/3rdparty/OnlyFansDL/app`) kann die Seite nie fertig werden, weil das erste Passwort ein Einmal-Ticket braucht, das nur der Frame des Desktop-Fensters anfordern kann. Öffne stattdessen `http://<NAS-IP>:8765/` — diese Route braucht kein Ticket. Seit 2.10.0-12 sagt die Seite das selbst. |
 | Viele Dateien, langsamer erster Lauf | Erwartet bei Altlayouts; Folgeläufe nutzen das Manifest. Keine Medien werden dauerhaft im Steuerdienst gehalten. |
 
 ## Sicherheitshinweis

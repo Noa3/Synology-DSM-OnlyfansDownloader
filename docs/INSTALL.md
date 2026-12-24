@@ -186,6 +186,7 @@ later reinstall finds the library again when the same folder is selected.
 | “Package requires root” / administrator warning | Replace old versions 2.8.0-1/2.8.0-2. 2.8.0-9 uses the SynoCommunity privilege pattern without root/administrator group rights. If the warning persists, report the exact DSM version and message. |
 | Download folder not writable | In DSM grant the system internal user `sc-onlyfansdl` Read/Write only for the desired share; then save the existing path in Settings. |
 | No DSM menu entry | Restart the package; `reloadui` is set during installation. Alternatively open `http://<NAS-IP>:8765/` directly. |
+| Setup page appears, and every save is refused | The web password was never set: `install.sh` stores one only when the installation wizard's password field is filled, and installs without one otherwise. On DSM's own route (`/webman/3rdparty/OnlyFansDL/app`) that page can never finish, because the first password needs a one-time ticket that only the desktop window's frame can request. Open `http://<NAS-IP>:8765/` instead — that route needs no ticket. Since 2.10.0-12 the page says so itself. |
 | Many files, slow first run | Expected with old layouts; later runs use the manifest. No media is held permanently in the control service. |
 
 ## Security notice
