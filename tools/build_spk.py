@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'OnlyFansDL'
-VERSION = '2.10.0-12'
+VERSION = '2.10.0-13'
 ARCH = 'r1000'
 DSM_MIN = '7.2-64570'
 DEFAULT_EPOCH = int(datetime(2026, 12, 24, tzinfo=timezone.utc).timestamp())
@@ -202,9 +202,9 @@ def info_text(checksum: str) -> str:
         ('instuninst_restart_services', 'nginx.service'),
         ('startstop_restart_services', 'nginx.service'),
         ('install_dep_packages', 'python313>=3.13.11-9'),
-        ('changelog', '2.10.0-12: First-run setup now says how to continue when the DSM window '
-                     'cannot supply a sign-in ticket, and every message the service returns is '
-                     'translated. English users no longer see German error text.'),
+        ('changelog', '2.10.0-13: The interface is now reachable through DSM only. The service '
+                     'listens on 127.0.0.1 and the separate browser address on port 8765 is '
+                     'gone. First-run setup also works only in the DSM window.'),
         ('checksum', checksum),
     ]
     lines = [f'{key}="{value}"' for key, value in values]

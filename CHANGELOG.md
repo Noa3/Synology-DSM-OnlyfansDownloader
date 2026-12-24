@@ -1,5 +1,16 @@
 # Changes from the supplied onlyfans-dl.py
 
+## DSM 2.10.0-13 — DSM window only
+
+- The package no longer opens a separate browser address. The service binds
+  `127.0.0.1` only, so the interface is reachable through DSM's own web server:
+  the desktop window, or its route under DSM's address and certificate. Nothing
+  listens on the LAN any more.
+- First-run setup follows: it is available in the DSM window, where the frame
+  supplies the one-time ticket the first password needs.
+- Remove the hint that pointed at port 8765 from the setup page and the login
+  script; the 403 message now only names the DSM main menu.
+
 ## DSM 2.10.0-12 — first-run setup and translation coverage
 
 - Name a way out when first-run setup cannot get a sign-in ticket. Behind

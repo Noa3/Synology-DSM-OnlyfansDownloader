@@ -53,12 +53,12 @@ case "${1:-}" in
         OFDL_TMP_DIR="$TMP" \
         OFDL_HOME="$HOME_DIR" \
         OFDL_VENV="$VENV" \
-        OFDL_BIND="${OFDL_BIND:-0.0.0.0}" \
+        OFDL_BIND="${OFDL_BIND:-127.0.0.1}" \
         OFDL_PORT="$PORT" \
         XDG_CONFIG_HOME="$CONFIG" \
         HOME="$HOME_DIR" \
         TMPDIR="$TMP" \
-        nohup "$VENV/bin/python" -m ofdl.dsm.service --host "${OFDL_BIND:-0.0.0.0}" --port "$PORT" \
+        nohup "$VENV/bin/python" -m ofdl.dsm.service --host "${OFDL_BIND:-127.0.0.1}" --port "$PORT" \
             >> "$LOG" 2>&1 &
         echo $! > "$PIDFILE"
         chmod 600 "$PIDFILE" 2>/dev/null || true

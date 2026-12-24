@@ -193,10 +193,10 @@
     'Passwort speichern': 'Save password',
     'Das Paket legt normalerweise bereits bei der Installation ein Passwort an. Diese Seite erscheint nur, wenn das nicht geschehen ist.':
       'The package normally sets a password during installation. This page appears only if that did not happen.',
-    'Die Ersteinrichtung braucht das DSM-Fenster. Öffne OnlyFans DL über das DSM-Hauptmenü, oder rufe die Weboberfläche direkt auf:':
-      'First-time setup needs the DSM window. Open OnlyFans DL from the DSM main menu, or reach the web interface directly at:',
-    'Nur im DSM-Fenster verfügbar. OnlyFans DL über das DSM-Hauptmenü öffnen, oder die Weboberfläche direkt aufrufen.':
-      'Only available in the DSM window. Open OnlyFans DL from the DSM main menu, or reach the web interface directly.',
+    'Die Ersteinrichtung ist nur im DSM-Fenster möglich. Öffne OnlyFans DL über das DSM-Hauptmenü.':
+      'First-time setup is only possible in the DSM window. Open OnlyFans DL from the DSM main menu.',
+    'Nur im DSM-Fenster verfügbar. OnlyFans DL über das DSM-Hauptmenü öffnen.':
+      'Only available in the DSM window. Open OnlyFans DL from the DSM main menu.',
 
     // Dynamic UI
     'Alle Abonnements': 'All subscriptions',

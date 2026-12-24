@@ -14,7 +14,7 @@ Python or pip commands** are required for installation, setup or operation.
 
 ## 2. Install the package
 
-1. Download `OnlyFansDL-r1000-dsm72_2.10.0-12.spk` from the release.
+1. Download `OnlyFansDL-r1000-dsm72_2.10.0-13.spk` from the release.
 2. Package Center → **Manual Install** → choose the file.
 3. DSM shows the **Python 3.13** dependency and installs it automatically from
    the SynoCommunity source.
@@ -35,15 +35,12 @@ in Package Center. It opens as a window on the DSM desktop. DSM administrators a
 signed in automatically; everyone else uses the password set in the wizard.
 Closing the window does not stop downloads.
 
-If the window does not work, use the same interface in the browser and sign in
-with the wizard password:
-
-```
-http://<NAS-IP>:8765/
-```
-
-The service uses the fixed port **8765**. If another program occupies it, the
-package does not start; `service.log` then contains “cannot bind”.
+There is no separate browser address. The service listens on `127.0.0.1` only
+and is reached through DSM's web server, so the interface opens in the DSM
+window and nowhere else. If the window does not work, restart the package in
+Package Center and check `/var/packages/OnlyFansDL/var/logs/service.log`; the
+loopback port **8765** is still used and the log says “cannot bind” if another
+program occupies it.
 
 ## 4. Choose the download folder
 
@@ -178,19 +175,20 @@ later reinstall finds the library again when the same folder is selected.
 | Symptom | Cause / solution |
 | --- | --- |
 | “Python 3.13 not found” | SynoCommunity source missing or `python313` not installed. Check the source, install Python 3.13, install the package again. |
-| Package does not start | Package Center → view log; also `/var/packages/OnlyFansDL/var/logs/service.log` (readable only via SSH/File Station). Common cause: port 8765 in use. |
+| Package does not start | Package Center → view log; also `/var/packages/OnlyFansDL/var/logs/service.log` (readable only via SSH/File Station). Common cause: the loopback port 8765 is in use. |
 | Login does not work | Use the password from the **first installation**. An upgrade keeps the existing password and its wizard no longer asks for a new one. If forgotten, uninstall and reinstall (downloads remain) or reset the control data. |
 | “Reconnecting …” in the top bar | 2.8.0-9 shows the failing section/HTTP status in the yellow/red banner. Restart the package once, hard-reload the page (Ctrl+F5), then use the banner message for diagnosis. A single failed section no longer takes the whole UI offline. |
 | “No session configured” | Import and test a session under **Session**. |
 | Session test fails | Copy the request from `onlyfans.com/api2/v2/`, not another page. The session may be tied to a network/IP; test on the same network as the browser. Cloudflare challenges are not bypassed. |
 | “Package requires root” / administrator warning | Replace old versions 2.8.0-1/2.8.0-2. 2.8.0-9 uses the SynoCommunity privilege pattern without root/administrator group rights. If the warning persists, report the exact DSM version and message. |
 | Download folder not writable | In DSM grant the system internal user `sc-onlyfansdl` Read/Write only for the desired share; then save the existing path in Settings. |
-| No DSM menu entry | Restart the package; `reloadui` is set during installation. Alternatively open `http://<NAS-IP>:8765/` directly. |
-| Setup page appears, and every save is refused | The web password was never set: `install.sh` stores one only when the installation wizard's password field is filled, and installs without one otherwise. On DSM's own route (`/webman/3rdparty/OnlyFansDL/app`) that page can never finish, because the first password needs a one-time ticket that only the desktop window's frame can request. Open `http://<NAS-IP>:8765/` instead — that route needs no ticket. Since 2.10.0-12 the page says so itself. |
+| No DSM menu entry | Restart the package; `reloadui` is set during installation. The interface has no browser URL of its own. |
+| Setup page appears, and every save is refused | The web password was never set: `install.sh` stores one only when the installation wizard's password field is filled, and installs without one otherwise. Open OnlyFans DL from the DSM main menu: inside the desktop window the frame supplies the one-time ticket the first password needs. Opened anywhere else, the page says that setup needs the DSM window. |
 | Many files, slow first run | Expected with old layouts; later runs use the manifest. No media is held permanently in the control service. |
 
 ## Security notice
 
-The interface is intended for access on a trusted LAN. For access over the
-internet use a DSM reverse proxy with HTTPS and do not expose port 8765
-directly. The web password is its own login, not DSM single sign-on.
+The interface is reached through DSM's own web server only; the service binds
+`127.0.0.1` and exposes no extra port. Remote access therefore goes through
+DSM's HTTPS and its reverse proxy, like any other DSM application. The web
+password is its own login, not DSM single sign-on.

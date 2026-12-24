@@ -50,7 +50,7 @@ The package source is required because Synology itself does not provide Python
    - Name: `SynoCommunity`
    - Location: `https://packages.synocommunity.com/`
    - The source must be trusted; DSM may show a notice.
-2. **Download `OnlyFansDL-r1000-dsm72_2.10.0-12.spk`** (from this repository's
+2. **Download `OnlyFansDL-r1000-dsm72_2.10.0-13.spk`** (from this repository's
    releases) and choose Package Center → Manual Install.
 3. Package Center installs **Python 3.13 automatically** as a dependency. If the
    runtime is missing, install `Python 3.13` from SynoCommunity first.
@@ -58,7 +58,8 @@ The package source is required because Synology itself does not provide Python
    stored only on the NAS.
 5. After installation, open **OnlyFans DL** from the DSM main menu. It opens as
    a window on the DSM desktop; DSM administrators are signed in automatically.
-   `http://<NAS-IP>:8765/` with the web password remains available as a fallback.
+   There is no separate browser address: the service listens on loopback only
+   and is reached through DSM's web server.
 6. In DSM, open **Control Panel → Shared Folder → the desired share → Edit →
    Permissions → System internal user** and grant `sc-onlyfansdl`
    **Read/Write**. Then in the app open **Settings → Library path**, choose an
@@ -205,8 +206,8 @@ python tools/fetch_wheels.py
 python tools/build_spk.py
 
 # Result
-# dist/OnlyFansDL-r1000-dsm72_2.10.0-12.spk
-# dist/OnlyFansDL-r1000-dsm72_2.10.0-12.spk.sha256
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-13.spk
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-13.spk.sha256
 ```
 
 The build needs no Synology toolchain and no Linux. Wheels are downloaded from
@@ -230,8 +231,9 @@ security, API, worker, package layout). Results and the clear distinction betwee
 
 ## Security and limits
 
-- The interface runs over **HTTP on port 8765** on the LAN by default. For
-  external access use a DSM reverse proxy with HTTPS; the login is its own
+- The interface is reached only through DSM's own web server, as the desktop
+  window or its route under DSM's address and certificate. The service binds
+  `127.0.0.1` only; no extra port is exposed on the LAN. The login is its own
   password, not DSM single sign-on.
 - The session file is `0600` and contains only imported headers/cookies. It is
   not stored in settings, job data or logs. File permissions do not protect it

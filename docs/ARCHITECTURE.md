@@ -23,10 +23,10 @@ engine; the desktop UI and CLI are not replaced.
 │  • starts/monitors the worker                               │
 │  • imports ONLY the standard library                        │
 └───────────────┬───────────────────────────────┬────────────┘
-                │ subprocess (1 job)            │ HTTP :8765
+                │ subprocess (1 job)            │ HTTP 127.0.0.1:8765
 ┌───────────────▼───────────────────┐   ┌───────▼────────────┐
-│ ofdl.dsm.worker (short-lived)      │   │ Browser            │
-│  • session, API, rules             │   │ (LAN, password)    │
+│ ofdl.dsm.worker (short-lived)      │   │ DSM window         │
+│  • session, API, rules             │   │ (DSM web server)   │
 │  • download engine / scan          │   └────────────────────┘
 │  • Pillow preview                  │
 │  • SQLite manifest in target folder│

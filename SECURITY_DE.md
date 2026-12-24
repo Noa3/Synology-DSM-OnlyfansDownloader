@@ -12,9 +12,9 @@ Versionsangaben.
 ## Modell
 
 - **Ein NAS-Benutzer** (Administrator) betreibt das Paket.
-- Die Weboberfläche ist passwortgeschützt und für den Zugriff im vertrauenswürdigen
-  LAN gedacht. Standard ist HTTP auf Port 8765; für externen Zugriff muss ein
-  HTTPS-Reverse-Proxy davor.
+- Die Weboberfläche ist passwortgeschützt und nur über DSMs eigenen Webserver
+  erreichbar. Der Dienst lauscht auf `127.0.0.1`; es ist kein zusätzlicher Port
+  offen.
 - Der Steuerdienst läuft als eigener DSM-Dienstbenutzer `sc-onlyfansdl` und
   fordert **keine** root- oder Administratorgruppen-Rechte an.
 - Keine `data-share`-Ressource: Installation und Start erstellen keine
@@ -52,10 +52,10 @@ Versionsangaben.
 
 ## Bewusste Grenzen
 
-- **HTTP im LAN**: Ohne Reverse-Proxy sind Passwort und Cookie nicht durch TLS
-  geschützt. Wer den Port 8765 ins Internet weiterleitet, gefährdet die Sitzung.
-  Nutze DSM-Reverse-Proxy/HTTPS, eine Firewall und nach Möglichkeit
-  `OFDL_COOKIE_SECURE=1` (Umgebungsvariable des Dienstes).
+- **Nur über DSM**: Passwort und Cookie sind durch DSMs HTTPS geschützt. Der
+  Loopback-Port 8765 ist aus dem Netz nicht erreichbar; nicht weiterleiten. Läuft
+  DSM selbst nur über HTTP, HTTPS aktivieren und nach Möglichkeit
+  `OFDL_COOKIE_SECURE=1` (Umgebungsvariable des Dienstes) setzen.
 - **Dateizugriff**: Der Dienstbenutzer ist bewusst unprivilegiert. DSM-Rechte
   begrenzen seinen Dateizugriff; die App verwendet einen ausdrücklich
   gespeicherten Bibliothekspfad. Alte Freigaben und ACLs werden vom Update nicht

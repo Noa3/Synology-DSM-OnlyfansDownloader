@@ -25,8 +25,9 @@ DSM desktop: SYNO.SDS.AppWindow (spk/ui/onlyfansdl.js)
 - `X-Frame-Options: SAMEORIGIN` and the content security policy are unchanged.
 
 **Not yet verified on DSM hardware.** The route is tested in real nginx, and the
-window in a simulated desktop. If the window does not work, use
-`http://<NAS-IP>:8765/`.
+window in a simulated desktop. The service binds `127.0.0.1` only, so the route
+is the only way in; if the window does not work, restart the package and check
+`service.log`.
 
 References: [web-config worker](https://help.synology.com/developer-guide/resource_acquisition/web_config.html),
 [DSM authentication](https://help.synology.com/developer-guide/integrate_dsm/web_authentication.html).

@@ -15,7 +15,7 @@ pip-Befehle** erforderlich.
 
 ## 2. Paket installieren
 
-1. Die Datei `OnlyFansDL-r1000-dsm72_2.10.0-12.spk` aus dem Release herunterladen.
+1. Die Datei `OnlyFansDL-r1000-dsm72_2.10.0-13.spk` aus dem Release herunterladen.
 2. Package Center → **Manuell installieren** → Datei auswählen.
 3. DSM zeigt die Abhängigkeit **Python 3.13** an und installiert sie
    automatisch aus der SynoCommunity-Quelle.
@@ -36,15 +36,12 @@ Center auf **Öffnen** klicken. Es erscheint als Fenster auf dem DSM-Desktop.
 DSM-Administratoren werden automatisch angemeldet, alle anderen nutzen das im
 Wizard gesetzte Passwort. Fenster schliessen stoppt keine Downloads.
 
-Falls das Fenster nicht funktioniert, dieselbe Oberfläche im Browser öffnen und
-mit dem Wizard-Passwort anmelden:
-
-```
-http://<NAS-IP>:8765/
-```
-
-Der Dienst nutzt fest den Port **8765**. Ist er belegt, startet das Paket nicht;
-in `service.log` steht dann „cannot bind“.
+Eine eigene Browser-Adresse gibt es nicht. Der Dienst lauscht nur auf
+`127.0.0.1` und ist über DSMs Webserver erreichbar; die Oberfläche öffnet sich
+also im DSM-Fenster und sonst nirgends. Funktioniert das Fenster nicht: Paket im
+Package Center neu starten und `/var/packages/OnlyFansDL/var/logs/service.log`
+prüfen; der Loopback-Port **8765** wird weiter genutzt und das Protokoll meldet
+„cannot bind“, wenn ein anderes Programm ihn belegt.
 
 ## 4. Downloadordner auswählen
 
@@ -190,20 +187,20 @@ wieder, wenn derselbe Ordner ausgewählt wird.
 | Symptom | Ursache / Lösung |
 | --- | --- |
 | „Python 3.13 wurde nicht gefunden“ | SynoCommunity-Quelle fehlt oder `python313` ist nicht installiert. Quelle prüfen, Python 3.13 installieren, Paket erneut installieren. |
-| Paket startet nicht | Package Center → Protokoll ansehen; zusätzlich `/var/packages/OnlyFansDL/var/logs/service.log` (nur mit SSH/File Station lesbar). Häufig: Port 8765 belegt. |
+| Paket startet nicht | Package Center → Protokoll ansehen; zusätzlich `/var/packages/OnlyFansDL/var/logs/service.log` (nur mit SSH/File Station lesbar). Häufig: Loopback-Port 8765 belegt. |
 | Anmeldung funktioniert nicht | Das Passwort der **Erstinstallation** verwenden. Ein Upgrade behält das bestehende Passwort; sein Wizard fragt seit 2.8.0-9 kein neues mehr ab. Bei vergessenem Passwort Paket deinstallieren und neu installieren (Downloads bleiben erhalten) oder die Steuerdaten zurücksetzen. |
 | „Verbindung wird wiederhergestellt …“ oben | 2.8.0-9 zeigt den fehlerhaften Teilbereich/HTTP-Status im gelben/roten Banner. Paket einmal neu starten, Seite hart neu laden (Strg+F5) und die Banner-Meldung zur Diagnose verwenden. Ein einzelner Teilfehler nimmt nicht mehr die ganze Oberfläche offline. |
 | „Keine Sitzung eingerichtet“ | Unter **Sitzung** importieren und testen. |
 | Sitzungstest schlägt fehl | Anfrage von `onlyfans.com/api2/v2/` kopieren, nicht von einer anderen Seite. Session kann an Netz/IP gebunden sein; im gleichen Netz wie der Browser testen. Cloudflare-Anfragen werden nicht umgangen. |
 | „Paket benötigt root-Rechte“ / Administratorwarnung | Alte Versionen 2.8.0-1/2.8.0-2 ersetzen. 2.8.0-9 nutzt das SynoCommunity-Privileg-Muster ohne root-/Administratorgruppen-Rechte. Bei weiterer Warnung exakte DSM-Version und Meldung melden. |
 | Downloadordner nicht beschreibbar | In DSM dem Systeminternen Benutzer `sc-onlyfansdl` Lesen/Schreiben nur für die gewünschte Freigabe erlauben; dann den vorhandenen Pfad unter Einstellungen speichern. |
-| Kein DSM-Menüeintrag | Paket neu starten; `reloadui` wird beim Installieren gesetzt. Alternativ `http://<NAS-IP>:8765/` direkt öffnen. |
-| Ersteinrichtung erscheint, jedes Speichern wird abgelehnt | Es wurde nie ein Web-Passwort gesetzt: `install.sh` legt eines nur an, wenn das Passwortfeld im Installations-Wizard ausgefüllt wurde, und installiert sonst ohne. Über DSMs eigene Route (`/webman/3rdparty/OnlyFansDL/app`) kann die Seite nie fertig werden, weil das erste Passwort ein Einmal-Ticket braucht, das nur der Frame des Desktop-Fensters anfordern kann. Öffne stattdessen `http://<NAS-IP>:8765/` — diese Route braucht kein Ticket. Seit 2.10.0-12 sagt die Seite das selbst. |
+| Kein DSM-Menüeintrag | Paket neu starten; `reloadui` wird beim Installieren gesetzt. Eine eigene Browser-Adresse gibt es nicht. |
+| Ersteinrichtung erscheint, jedes Speichern wird abgelehnt | Es wurde nie ein Web-Passwort gesetzt: `install.sh` legt eines nur an, wenn das Passwortfeld im Installations-Wizard ausgefüllt wurde, und installiert sonst ohne. OnlyFans DL im DSM-Hauptmenü öffnen: im Desktop-Fenster liefert der Frame das Einmal-Ticket, das das erste Passwort braucht. Woanders geöffnet sagt die Seite selbst, dass die Ersteinrichtung das DSM-Fenster braucht. |
 | Viele Dateien, langsamer erster Lauf | Erwartet bei Altlayouts; Folgeläufe nutzen das Manifest. Keine Medien werden dauerhaft im Steuerdienst gehalten. |
 
 ## Sicherheitshinweis
 
-Die Oberfläche ist für den Zugriff im vertrauenswürdigen LAN gedacht. Für
-Zugriff über das Internet einen DSM-Reverse-Proxy mit HTTPS verwenden und Port
-8765 nicht direkt freigeben. Das Web-Passwort ist eine eigene Anmeldung, keine
-DSM-SSO-Anmeldung.
+Die Oberfläche ist nur über DSMs eigenen Webserver erreichbar; der Dienst bindet
+`127.0.0.1` und öffnet keinen zusätzlichen Port. Zugriff von außen läuft daher
+über DSMs HTTPS und dessen Reverse-Proxy wie bei jeder anderen DSM-Anwendung.
+Das Web-Passwort ist eine eigene Anmeldung, keine DSM-SSO-Anmeldung.

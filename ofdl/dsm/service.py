@@ -1547,8 +1547,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             # interpolation so the client can still translate it; the login page
             # adds the concrete address.
             raise HTTPError(403, 'Nur im DSM-Fenster verfügbar. OnlyFans DL über das '
-                                 'DSM-Hauptmenü öffnen, oder die Weboberfläche direkt '
-                                 'aufrufen.')
+                                 'DSM-Hauptmenü öffnen.')
         user = consume_ticket(self.state.paths.tickets, ticket)
         if user is None:
             raise HTTPError(403, 'DSM-Anmeldung ungültig oder abgelaufen.')
@@ -1736,7 +1735,7 @@ def _configure_logging(paths: Paths) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='OnlyFans DL DSM control service')
-    parser.add_argument('--host', default=os.environ.get('OFDL_BIND', '0.0.0.0'))
+    parser.add_argument('--host', default=os.environ.get('OFDL_BIND', '127.0.0.1'))
     parser.add_argument('--port', type=int, default=int(os.environ.get('OFDL_PORT', DEFAULT_PORT)))
     parser.add_argument('--no-scheduler', action='store_true')
     parser.add_argument('--foreground', action='store_true')

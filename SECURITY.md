@@ -11,9 +11,8 @@ Synthetic headers and version information are sufficient for reproducible bugs.
 ## Model
 
 - **One NAS user** (administrator) operates the package.
-- The web interface is password-protected and intended for access on a trusted
-  LAN. The default is HTTP on port 8765; external access requires an HTTPS
-  reverse proxy in front.
+- The web interface is password-protected and reached only through DSM's own
+  web server. The service listens on `127.0.0.1`; no extra port is exposed.
 - The control service runs as its own DSM service user `sc-onlyfansdl` and
   requests **no** root or administrator group rights.
 - No `data-share` resource: installation and start create no user shares. The
@@ -50,9 +49,9 @@ Synthetic headers and version information are sufficient for reproducible bugs.
 
 ## Deliberate limits
 
-- **HTTP on the LAN**: Without a reverse proxy, password and cookie are not
-  protected by TLS. Forwarding port 8765 to the internet endangers the session.
-  Use DSM reverse proxy/HTTPS, a firewall and preferably `OFDL_COOKIE_SECURE=1`
+- **Through DSM only**: Password and cookie are protected by DSM's HTTPS. The
+  loopback port 8765 is not reachable from the network; do not forward it. If
+  DSM itself runs plain HTTP, enable HTTPS and preferably `OFDL_COOKIE_SECURE=1`
   (service environment variable).
 - **File access**: The service user is deliberately unprivileged. DSM rights
   limit its file access; the app uses an explicitly saved library path. Old

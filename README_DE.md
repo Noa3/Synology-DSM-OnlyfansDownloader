@@ -51,7 +51,7 @@ nicht über SSH.
    - Name: `SynoCommunity`
    - Ort: `https://packages.synocommunity.com/`
    - Die Quelle muss vertrauenswürdig sein; DSM zeigt ggf. einen Hinweis.
-2. **`OnlyFansDL-r1000-dsm72_2.10.0-12.spk` herunterladen** (Release-Seite dieses
+2. **`OnlyFansDL-r1000-dsm72_2.10.0-13.spk` herunterladen** (Release-Seite dieses
    Repositories) und in Package Center → Manuell installieren auswählen.
 3. Package Center installiert **Python 3.13 automatisch** als Abhängigkeit.
    Falls die Laufzeit fehlt, zuerst `Python 3.13` aus SynoCommunity installieren.
@@ -59,7 +59,8 @@ nicht über SSH.
    Es wird nur auf dem NAS gespeichert.
 5. Nach der Installation **OnlyFans DL** im DSM-Hauptmenü öffnen. Es erscheint
    als Fenster auf dem DSM-Desktop; DSM-Administratoren werden automatisch
-   angemeldet. `http://<NAS-IP>:8765/` mit dem Web-Passwort bleibt als Ausweg.
+   angemeldet. Einen eigenen Browser-Zugang gibt es nicht: der Dienst lauscht
+   nur auf Loopback und ist allein über DSMs Webserver erreichbar.
 6. In DSM **Systemsteuerung → Gemeinsamer Ordner → gewünschte Freigabe →
    Bearbeiten → Berechtigungen → Systeminterner Benutzer** dem Konto
    `sc-onlyfansdl` **Lesen/Schreiben** erlauben. Dann in der App unter
@@ -217,8 +218,8 @@ python tools/fetch_wheels.py
 python tools/build_spk.py
 
 # Ergebnis
-# dist/OnlyFansDL-r1000-dsm72_2.10.0-12.spk
-# dist/OnlyFansDL-r1000-dsm72_2.10.0-12.spk.sha256
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-13.spk
+# dist/OnlyFansDL-r1000-dsm72_2.10.0-13.spk.sha256
 ```
 
 Der Build benötigt keinen Synology-Toolchain und kein Linux. Die Wheels werden aus
@@ -243,9 +244,10 @@ klare Trennung zwischen „lokal geprüft“ und „auf DSM-Hardware geprüft“
 
 ## Sicherheit und Grenzen
 
-- Die Oberfläche läuft standardmäßig über **HTTP auf Port 8765** im LAN. Für
-  Zugriff von außen einen DSM-Reverse-Proxy mit HTTPS verwenden; die Anmeldung
-  ist ein eigenes Passwort, keine DSM-SSO-Anmeldung.
+- Die Oberfläche ist nur über DSMs eigenen Webserver erreichbar, als
+  Desktop-Fenster bzw. über dessen Route unter DSMs Adresse und Zertifikat. Der
+  Dienst bindet nur `127.0.0.1`; im LAN ist kein zusätzlicher Port offen. Die
+  Anmeldung ist ein eigenes Passwort, keine DSM-SSO-Anmeldung.
 - Die Sitzungsdatei ist `0600` und enthält nur die importierten Header/Cookies.
   Sie wird nicht in Einstellungen, Auftragsdaten oder Protokollen abgelegt.
 - Das Paket läuft als eigener DSM-Dienstbenutzer `sc-onlyfansdl` und fordert

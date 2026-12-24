@@ -190,6 +190,22 @@ class WindowTests(unittest.TestCase):
 
 
 class WindowMetadataTests(unittest.TestCase):
+    def test_service_is_reachable_through_dsm_only(self):
+        # The package has no port of its own on the network: DSM's web server
+        # proxies to a loopback listener, exactly like other DSM applications.
+        script = (ROOT / 'spk/scripts/start-stop-status').read_text(encoding='utf-8')
+        self.assertNotIn('0.0.0.0', script)
+        self.assertIn('OFDL_BIND:-127.0.0.1', script)
+        service = (ROOT / 'ofdl/dsm/service.py').read_text(encoding='utf-8')
+        self.assertIn("os.environ.get('OFDL_BIND', '127.0.0.1')", service)
+        # No page advertises a separate browser address any more.
+        setup = (ROOT / 'web/setup.html').read_text(encoding='utf-8')
+        self.assertNotIn('auth-dsm-direct', setup)
+        self.assertNotIn('8765', setup)
+        login = (ROOT / 'web/static/login.js').read_text(encoding='utf-8')
+        self.assertNotIn('DEFAULT_PORT', login)
+        self.assertNotIn('8765', login)
+
     def test_versions_and_names_match(self):
         self.assertEqual(build_spk.VERSION, PACKAGE_VERSION)
         info = build_spk.info_text('x')

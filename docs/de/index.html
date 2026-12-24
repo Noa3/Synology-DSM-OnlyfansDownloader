@@ -81,7 +81,7 @@
           <ol class="steps">
             <li><b>SynoCommunity-Quelle hinzufügen.</b><br>Package Center → Einstellungen → Paketquellen → <code>https://packages.synocommunity.com/</code></li>
             <li><b>SPK installieren.</b><br>Package Center → Manuell installieren. Python 3.13 wird als Abhängigkeit installiert.</li>
-            <li><b>Web-Passwort festlegen.</b><br>Der Installationsdialog fragt nach einem Passwort. Danach über das DSM-Menü oder <code>http://&lt;NAS-IP&gt;:8765/</code> öffnen.</li>
+            <li><b>Web-Passwort festlegen.</b><br>Der Installationsdialog fragt nach einem Passwort. Danach über das DSM-Menü öffnen.</li>
             <li><b>Ordner wählen und Sitzung importieren.</b><br>In DSM dem Systeminternen Benutzer <code>sc-onlyfansdl</code> Lesen/Schreiben nur für die gewünschte Freigabe erlauben. Unter Einstellungen einen vorhandenen Bibliothekspfad speichern. Keine Freigaben werden automatisch angelegt.</li>
           </ol>
         </div>
@@ -92,7 +92,7 @@
             hat ein eigenes Passwort und ist nicht DSM-SSO. Die Sitzungsdatei liegt mit Modus <code>0600</code>
             und wird nie in Einstellungen oder Protokollen abgelegt.</p>
           <p style="color:var(--muted);font-size:.9rem;margin-top:14px">
-            Für den Zugriff von außen den HTTPS-Reverse-Proxy von DSM vor Port 8765 setzen. Den Port nicht direkt ins Internet freigeben.
+Die Oberfläche ist nur über DSMs Webserver erreichbar; der Dienst bindet 127.0.0.1 und öffnet keinen zusätzlichen Port. Zugriff von außen läuft wie bei jeder DSM-Anwendung über DSMs HTTPS und Reverse-Proxy.
           </p>
         </div>
       </div>

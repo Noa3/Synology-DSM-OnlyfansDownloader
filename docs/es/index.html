@@ -81,7 +81,7 @@
           <ol class="steps">
             <li><b>Añadir la fuente SynoCommunity.</b><br>Package Center → Ajustes → Orígenes de paquetes → <code>https://packages.synocommunity.com/</code></li>
             <li><b>Instalar el SPK.</b><br>Package Center → Instalación manual. Python 3.13 se instala como dependencia.</li>
-            <li><b>Definir la contraseña web.</b><br>El asistente pide una contraseña. Abre el paquete desde el menú de DSM o <code>http://&lt;IP-DEL-NAS&gt;:8765/</code>.</li>
+            <li><b>Definir la contraseña web.</b><br>El asistente pide una contraseña. Abre el paquete desde el menú de DSM.</li>
             <li><b>Elegir una carpeta e importar una sesión.</b><br>En DSM, concede a <code>sc-onlyfansdl</code> acceso Lectura/Escritura solo a la carpeta compartida elegida (Permisos → Usuario interno del sistema). Guarda una ruta de biblioteca existente en Ajustes. No se crean carpetas compartidas automáticamente.</li>
           </ol>
         </div>
@@ -91,7 +91,7 @@
             No solicita root ni pertenencia al grupo de administradores. La interfaz web tiene su propia contraseña;
             no es el SSO de DSM. La sesión se guarda con modo <code>0600</code> y nunca se escribe en ajustes o registros.</p>
           <p style="color:var(--muted);font-size:.9rem;margin-top:14px">
-            Para acceso remoto, coloca el proxy inverso HTTPS de DSM delante del puerto 8765. No expongas el puerto directamente a Internet.
+La interfaz solo es accesible a través del servidor web de DSM; el servicio escucha en 127.0.0.1 y no abre ningún puerto adicional. El acceso remoto pasa por HTTPS y el proxy inverso de DSM, como cualquier aplicación de DSM.
           </p>
         </div>
       </div>

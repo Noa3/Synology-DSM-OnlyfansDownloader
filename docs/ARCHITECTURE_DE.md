@@ -24,10 +24,10 @@ ersetzt.
 │  • startet/überwacht den Worker                            │
 │  • importiert NUR die Standardbibliothek                   │
 └───────────────┬───────────────────────────────┬────────────┘
-                │ subprocess (1 Auftrag)        │ HTTP :8765
+                │ subprocess (1 Auftrag)        │ HTTP 127.0.0.1:8765
 ┌───────────────▼───────────────────┐   ┌───────▼────────────┐
-│ ofdl.dsm.worker (kurzlebig)        │   │ Browser            │
-│  • Sitzung, API, Regeln            │   │ (LAN, Passwort)    │
+│ ofdl.dsm.worker (kurzlebig)        │   │ DSM-Fenster        │
+│  • Sitzung, API, Regeln            │   │ (DSM-Webserver)    │
 │  • Download-Engine / Scan          │   └────────────────────┘
 │  • Pillow-Vorschau                 │
 │  • SQLite-Manifest im Zielordner   │
