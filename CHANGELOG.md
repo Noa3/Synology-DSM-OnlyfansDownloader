@@ -1,5 +1,18 @@
 # Changes from the supplied onlyfans-dl.py
 
+## DSM 2.10.0-14 — upgrade wizard can set a missing password
+
+- The upgrade wizard now carries the password fields (both empty keeps the
+  existing password). Installations upgraded from an older version could
+  never set a web password, because the upgrade wizard only announced that
+  the password was kept — and the first-run setup page then could not finish
+  outside the DSM window.
+- A password entered on upgrade now replaces the stored one (previously
+  `bootstrap` ran with `--if-missing`, which would have silently ignored it).
+  Empty fields keep an existing password.
+- `upgrade_uifile` and `upgrade_uifile_ger` are handled as text files by the
+  build, like the install wizard.
+
 ## DSM 2.10.0-13 — DSM window only
 
 - The package no longer opens a separate browser address. The service binds

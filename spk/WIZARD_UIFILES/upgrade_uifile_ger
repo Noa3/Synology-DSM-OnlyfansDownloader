@@ -3,7 +3,37 @@
     "step_title": "OnlyFans DL – Upgrade",
     "items": [
       {
-        "desc": "Das bestehende Web-Passwort, die OnlyFans-Sitzung, Einstellungen, die private Python-Umgebung und der bestätigte Bibliothekspfad bleiben erhalten. Dieses Upgrade ändert das Web-Passwort nicht. Nach der Anmeldung kann es unter Einstellungen → Passwort ändern geändert werden."
+        "desc": "Die bestehende OnlyFans-Sitzung, Einstellungen, die private Python-Umgebung und der bestätigte Bibliothekspfad bleiben erhalten."
+      },
+      {
+        "type": "password",
+        "desc": "Neues Web-Passwort eingeben, um es zu setzen oder zu ersetzen. Beide Felder leer lassen, um das bestehende Passwort zu behalten. Fehlt das Passwort, wird es hier gesetzt.",
+        "subitems": [
+          {
+            "key": "wizard_app_password",
+            "desc": "Web-Passwort (mindestens 10 Zeichen, optional)",
+            "validator": {
+              "allowBlank": true,
+              "minLength": 10,
+              "maxLength": 100
+            }
+          }
+        ]
+      },
+      {
+        "type": "password",
+        "desc": "Web-Passwort wiederholen.",
+        "subitems": [
+          {
+            "key": "wizard_app_password_confirm",
+            "desc": "Web-Passwort wiederholen",
+            "validator": {
+              "allowBlank": true,
+              "minLength": 10,
+              "maxLength": 100
+            }
+          }
+        ]
       },
       {
         "desc": "Es werden keine Freigaben angelegt, berechtigt oder gelöscht. Vorhandene Bibliotheken und Downloads bleiben unverändert."

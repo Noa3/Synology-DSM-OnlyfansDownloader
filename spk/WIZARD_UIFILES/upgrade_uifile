@@ -3,7 +3,37 @@
     "step_title": "OnlyFans DL – upgrade",
     "items": [
       {
-        "desc": "The existing web password, OnlyFans session, settings, private Python environment and confirmed library path are kept. This upgrade does not change the web password. After signing in, it can be changed under Settings → Change password."
+        "desc": "The existing OnlyFans session, settings, private Python environment and confirmed library path are kept."
+      },
+      {
+        "type": "password",
+        "desc": "Enter a new web password to set or replace it. Leave both fields empty to keep the existing password. On a fresh-installation-free upgrade this is how a missing password gets set.",
+        "subitems": [
+          {
+            "key": "wizard_app_password",
+            "desc": "Web password (at least 10 characters, optional)",
+            "validator": {
+              "allowBlank": true,
+              "minLength": 10,
+              "maxLength": 100
+            }
+          }
+        ]
+      },
+      {
+        "type": "password",
+        "desc": "Repeat the web password.",
+        "subitems": [
+          {
+            "key": "wizard_app_password_confirm",
+            "desc": "Repeat web password",
+            "validator": {
+              "allowBlank": true,
+              "minLength": 10,
+              "maxLength": 100
+            }
+          }
+        ]
       },
       {
         "desc": "No shared folders are created, granted or deleted. Existing libraries and downloads remain untouched."

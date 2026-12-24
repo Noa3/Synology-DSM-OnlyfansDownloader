@@ -136,9 +136,12 @@ class PackageTests(unittest.TestCase):
             self.assertIn('wizard_app_password', keys)
             self.assertIn('wizard_app_password_confirm', keys)
         for document in (upgrade, upgrade_ger):
-            # The upgrade wizard must not ask for a password that --if-missing
-            # would silently ignore, leaving the first-install hash active.
-            self.assertFalse(any(item.get('type') == 'password' for item in document[0]['items']))
+            # Upgrading from an older version used to leave installations with
+            # no password at all, because this wizard had no password fields.
+            keys = [item.get('subitems', [{}])[0].get('key') for item in document[0]['items']
+                    if item.get('type') == 'password']
+            self.assertIn('wizard_app_password', keys)
+            self.assertIn('wizard_app_password_confirm', keys)
         config = json.loads(ui_data)
         app = config['onlyfansdl.js']['SYNO.SDS.OnlyFansDL.Instance']
         self.assertEqual(app['type'], 'app')

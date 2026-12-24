@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'OnlyFansDL'
-VERSION = '2.10.0-13'
+VERSION = '2.10.0-14'
 ARCH = 'r1000'
 DSM_MIN = '7.2-64570'
 DEFAULT_EPOCH = int(datetime(2026, 12, 24, tzinfo=timezone.utc).timestamp())
@@ -38,7 +38,7 @@ TEXT_NAMES = {'VERSION', 'LICENSE', 'LICENSE.txt', 'onlyfans-dl.py', 'config',
 
 
 def is_text_file(path: Path) -> bool:
-    return path.suffix.lower() in TEXT_SUFFIXES or path.name in TEXT_NAMES or path.name.startswith('install_uifile')
+    return path.suffix.lower() in TEXT_SUFFIXES or path.name in TEXT_NAMES or path.name.startswith(('install_uifile', 'upgrade_uifile'))
 
 
 class BuildError(RuntimeError):
@@ -202,9 +202,9 @@ def info_text(checksum: str) -> str:
         ('instuninst_restart_services', 'nginx.service'),
         ('startstop_restart_services', 'nginx.service'),
         ('install_dep_packages', 'python313>=3.13.11-9'),
-        ('changelog', '2.10.0-13: The interface is now reachable through DSM only. The service '
-                     'listens on 127.0.0.1 and the separate browser address on port 8765 is '
-                     'gone. First-run setup also works only in the DSM window.'),
+        ('changelog', '2.10.0-14: The upgrade wizard can now set or replace the web password '
+                     '(leave both fields empty to keep the existing one). This fixes installations '
+                     'that were never asked for a password during earlier upgrades.'),
         ('checksum', checksum),
     ]
     lines = [f'{key}="{value}"' for key, value in values]

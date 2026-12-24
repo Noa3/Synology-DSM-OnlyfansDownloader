@@ -206,6 +206,27 @@ class WindowMetadataTests(unittest.TestCase):
         self.assertNotIn('DEFAULT_PORT', login)
         self.assertNotIn('8765', login)
 
+    def test_upgrade_wizard_can_set_a_missing_password(self):
+        # The upgrade wizard used to have no password fields at all, so an
+        # installation that arrived through an upgrade could never set one.
+        def fields(items):
+            found = []
+            for item in items:
+                found.append(item)
+                found.extend(fields(item.get('subitems') or []))
+            return found
+
+        for name in ('upgrade_uifile', 'upgrade_uifile_ger'):
+            path = ROOT / 'spk' / 'WIZARD_UIFILES' / name
+            steps = json.loads(path.read_text(encoding='utf-8'))
+            entries = {entry.get('key'): entry for step in steps
+                       for entry in fields(step.get('items', []))}
+            for key in ('wizard_app_password', 'wizard_app_password_confirm'):
+                self.assertIn(key, entries, f'{name} lacks {key}')
+                validator = entries[key].get('validator', {})
+                self.assertIs(validator.get('allowBlank'), True, name)
+                self.assertEqual(validator.get('minLength'), 10, name)
+
     def test_versions_and_names_match(self):
         self.assertEqual(build_spk.VERSION, PACKAGE_VERSION)
         info = build_spk.info_text('x')

@@ -97,9 +97,17 @@ if [ -n "${wizard_app_password:-}" ]; then
         exit 1
     fi
     # The password is sent on stdin; it never appears in the process list.
+    # On a fresh install the field is mandatory anyway. On upgrade an
+    # explicitly entered password replaces the stored one; leaving both
+    # fields empty (below) keeps it.
+    if [ "$ACTION" = "upgrade" ]; then
+        PASSWORD_FLAGS="--password-stdin"
+    else
+        PASSWORD_FLAGS="--password-stdin --if-missing"
+    fi
     if ! printf '%s' "$wizard_app_password" | \
         PYTHONPATH="$PKGDEST" OFDL_DATA_DIR="$DATA" \
-        "$VENV/bin/python" -m ofdl.dsm.bootstrap --password-stdin --if-missing \
+        "$VENV/bin/python" -m ofdl.dsm.bootstrap $PASSWORD_FLAGS \
         >/dev/null 2>&1; then
         echo "ERROR: The web-interface password could not be stored."
         echo "Use the setup page in the web interface or reinstall the package."
