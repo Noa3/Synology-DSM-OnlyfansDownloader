@@ -1525,7 +1525,17 @@ class RequestHandler(BaseHTTPRequestHandler):
     def _redeem_dsm_ticket(self, body: dict[str, Any]) -> str:
         if not self._prefix() or not self._same_origin():
             raise HTTPError(403, 'Nur im DSM-Fenster verfügbar.')
-        user = consume_ticket(self.state.paths.tickets, body.get('ticket'))
+        ticket = body.get('ticket')
+        if not isinstance(ticket, str) or not re.fullmatch(r'[0-9a-f]{64}', ticket):
+            # No ticket was ever requested. Only the desktop window's frame can
+            # ask session.cgi for one, so name the way out instead of blaming an
+            # expired sign-in for a page that never had a chance. Kept free of
+            # interpolation so the client can still translate it; the login page
+            # adds the concrete address.
+            raise HTTPError(403, 'Nur im DSM-Fenster verfügbar. OnlyFans DL über das '
+                                 'DSM-Hauptmenü öffnen, oder die Weboberfläche direkt '
+                                 'aufrufen.')
+        user = consume_ticket(self.state.paths.tickets, ticket)
         if user is None:
             raise HTTPError(403, 'DSM-Anmeldung ungültig oder abgelaufen.')
         return user

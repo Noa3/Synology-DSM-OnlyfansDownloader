@@ -8,9 +8,26 @@
   const submit = document.getElementById('auth-submit');
   const mode = document.body.dataset.mode || 'login';
   const t = (key) => (window.ofdlI18n ? window.ofdlI18n.t(key) : key);
+  /* The port the package listens on directly, matching DEFAULT_PORT in
+   * ofdl/dsm/__init__.py. Used only to point at the non-DSM way in. */
+  const DEFAULT_PORT = 8765;
 
   function setError(text) {
     errorBox.textContent = text || '';
+  }
+
+  /* Behind DSM's web server the first password needs a one-time ticket from
+   * session.cgi, and only the desktop window's frame can request one. There the
+   * form looks usable and every save is refused, so explain the way out before
+   * the password is typed rather than after it was rejected. */
+  function showDsmWindowNotice(force) {
+    const notice = document.getElementById('auth-dsm-notice');
+    if (!notice || mode !== 'setup' || !window.ofdlDsm.route) return;
+    if (!force && window.ofdlDsm.embedded) return;
+    const direct = `http://${location.hostname || 'localhost'}:${DEFAULT_PORT}/`;
+    const link = document.getElementById('auth-dsm-direct');
+    if (link) { link.href = direct; link.textContent = direct; }
+    notice.hidden = false;
   }
 
   async function request(url, payload) {
@@ -65,6 +82,9 @@
         window.location.replace('./login');
         return;
       }
+      // A refused ticket means the frame cannot supply one; say so again here
+      // in case the page was opened outside the window after all.
+      if (error.status === 403 && mode === 'setup') showDsmWindowNotice(true);
       setError(t(error.message) || t('Anmeldung fehlgeschlagen.'));
       password.select();
     } finally {
@@ -92,5 +112,6 @@
   }
 
   password.focus();
+  showDsmWindowNotice();
   if (window.ofdlDsm.embedded && mode === 'login') signInWithDsm();
 })();

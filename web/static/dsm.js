@@ -2,7 +2,8 @@
  * The window and this page share one origin, so DSM's own helpers are readable. */
 (() => {
   'use strict';
-  const embedded = window.parent !== window && location.pathname.startsWith('/webman/3rdparty/');
+  const onRoute = location.pathname.startsWith('/webman/3rdparty/');
+  const embedded = window.parent !== window && onRoute;
   if (embedded) document.documentElement.dataset.dsm = '1';
 
   function desktopValue(key) {
@@ -25,6 +26,10 @@
 
   window.ofdlDsm = {
     embedded,
+    /* Served by DSM's own web server. The one-time ticket below only exists
+     * while the page sits inside the desktop window's frame, so a page on this
+     * route that is not embedded cannot finish first-run setup. */
+    route: onRoute,
     ticket,
     language: () => desktopValue('lang'),
     /* All pages are one level deep, so this works at "/" and behind DSM's path. */

@@ -5,6 +5,7 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -80,6 +81,27 @@ class WindowTests(unittest.TestCase):
         body = {'password': 'test-password-123', 'confirm': 'test-password-123'}
         self.assertEqual(self.request('POST', '/api/setup', body)[0], 403)
         self.assertEqual(self.request('POST', '/api/setup', {**body, 'ticket': self.ticket()})[0], 200)
+
+    def test_setup_without_a_ticket_names_the_way_out(self):
+        # A bare "expired or invalid" sends the user round the same loop,
+        # because no ticket was ever requested. The refusal has to say what to
+        # do instead, and stays free of interpolation so the client can
+        # translate it.
+        body = {'password': 'test-password-123', 'confirm': 'test-password-123'}
+        status, _, payload = self.request('POST', '/api/setup', body)
+        self.assertEqual(status, 403)
+        message = json.loads(payload)['error']
+        self.assertIn('DSM-Hauptmenü', message)
+        # The JSON envelope is always braced; what must stay placeholder-free
+        # is the message itself, so that t() can resolve it verbatim.
+        self.assertIsNone(re.search(r'\{[A-Za-z_]', message), message)
+
+    def test_an_expired_ticket_still_reads_as_expired(self):
+        # Only a missing ticket gets the new wording; a stale one keeps its own.
+        body = {'password': 'test-password-123', 'confirm': 'test-password-123'}
+        status, _, payload = self.request('POST', '/api/setup', {**body, 'ticket': 'cd' * 32})
+        self.assertEqual(status, 403)
+        self.assertIn('abgelaufen', payload)
 
     def test_redirects_keep_the_prefix(self):
         self.h.setup()
